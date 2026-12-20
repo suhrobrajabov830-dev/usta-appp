@@ -1,0 +1,98 @@
+// Profil tabi va "Usta bo'lib ro'yxatdan o'tish" formasi
+(function () {
+  'use strict';
+  var D = window.USTA_DATA;
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var KEY = 'usta_royxat_qoralama'; // faqat shu qurilmada saqlanadi, serverga yuborilmaydi
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function say(msg) { if (tg && tg.showAlert) tg.showAlert(msg); else alert(msg); }
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
+
+  // ---- Profil tabi ----
+  function renderProfil(el) {
+    el.onclick = null;
+    el.className = 'screen profil';
+    var user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    var name = user ? [user.first_name, user.last_name].filter(Boolean).join(' ') : '';
+    var saved = load();
+    el.innerHTML =
+      '<div><h1>Profil</h1><p class="sub">' + (name ? esc(name) : 'Xush kelibsiz') + '</p></div>' +
+      '<section class="card promo"><b>Siz ustamisiz?</b><p>Ro‘yxatdan o‘ting: mijozlar sizni topadi, narxlaringiz va ish rasmlaringizni ko‘radi.</p>' +
+      '<button type="button" class="btn" id="go">' + (saved ? 'Arizani ko‘rish' : 'Usta bo‘lib ro‘yxatdan o‘tish') + '</button></section>' +
+      (saved ? '<p class="hint">Ariza qoralamasi shu qurilmada saqlangan. Hali ko‘rib chiqishga yuborilmagan.</p>' : '');
+    el.querySelector('#go').addEventListener('click', function () { window.UstaApp.go('/royxat'); });
+  }
+
+  // ---- Forma ----
+  function field(id, label, input, msg) {
+    return '<label class="field" data-f="' + id + '"><span>' + label + '</span>' + input + '<small class="msg">' + msg + '</small></label>';
+  }
+
+  function renderSignup(el) {
+    el.onclick = null;
+    el.className = 'screen flush form';
+    var d = load() || { prices: [{}, {}, {}] };
+    var trades = D.categories.filter(function (c) { return c !== 'Hammasi'; });
+    var opt = function (list, cur, ph) {
+      return '<option value="">' + ph + '</option>' + list.map(function (x) {
+        return '<option' + (x === cur ? ' selected' : '') + '>' + esc(x) + '</option>';
+      }).join('');
+    };
+    var prices = [0, 1, 2].map(function (i) {
+      var p = (d.prices && d.prices[i]) || {};
+      return '<div class="pricerow"><input type="text" data-pn="' + i + '" placeholder="Ish nomi" value="' + esc(p.name || '') + '" aria-label="' + (i + 1) + '-ish nomi" style="height:48px;border:1px solid var(--input-border);border-radius:12px;padding:0 14px;font-size:16px;font-family:inherit">' +
+        '<input type="text" inputmode="numeric" data-pp="' + i + '" placeholder="Narxi, so‘m" value="' + esc(p.price || '') + '" aria-label="' + (i + 1) + '-ish narxi" style="height:48px;border:1px solid var(--input-border);border-radius:12px;padding:0 14px;font-size:16px;font-family:inherit"></div>';
+    }).join('');
+
+    el.innerHTML =
+      '<div class="topbar"><button type="button" id="back" aria-label="Orqaga"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span>Usta bo‘lib ro‘yxatdan o‘tish</span></div>' +
+      '<div class="pbody">' +
+        '<p class="hint">Ma’lumotlaringizni to‘g‘ri kiriting. Ariza tekshirilgandan keyin profilingizda “Tasdiqlangan” belgisi chiqadi.</p>' +
+        field('name', 'Ism va familiya', '<input type="text" id="name" autocomplete="name" value="' + esc(d.name || '') + '">', 'Ismingizni kiriting') +
+        '<div class="row2">' +
+          field('trade', 'Kasbi', '<select id="trade">' + opt(trades, d.trade, 'Tanlang') + '</select>', 'Kasbni tanlang') +
+          field('city', 'Shahar', '<select id="city">' + opt(D.cities, d.city, 'Tanlang') + '</select>', 'Shaharni tanlang') +
+        '</div>' +
+        field('phone', 'Telefon raqami', '<input type="tel" id="phone" inputmode="tel" placeholder="+998 90 123 45 67" value="' + esc(d.phone || '') + '">', 'Telefonni to‘liq kiriting') +
+        field('telegram', 'Telegram nomi', '<input type="text" id="telegram" placeholder="@nomingiz" value="' + esc(d.telegram || '') + '">', 'Masalan: @nomingiz') +
+        field('years', 'Necha yillik tajriba', '<input type="text" inputmode="numeric" id="years" value="' + esc(d.years || '') + '">', 'Raqam kiriting (0-60)') +
+        '<div class="field"><span>Narxlar (ixtiyoriy)</span>' + prices + '</div>' +
+        '<p class="hint">Ish rasmlarini keyingi qadamda yuborasiz. Faqat o‘zingiz bajargan ishlarning haqiqiy rasmlarini yuklang.</p>' +
+      '</div>' +
+      '<div class="actions"><button type="button" class="btn" id="submit" style="flex:1">Arizani saqlash</button></div>';
+
+    var v = function (id) { return (el.querySelector('#' + id).value || '').trim(); };
+    function collect() {
+      var pr = [0, 1, 2].map(function (i) {
+        return { name: el.querySelector('[data-pn="' + i + '"]').value.trim(), price: el.querySelector('[data-pp="' + i + '"]').value.trim() };
+      }).filter(function (p) { return p.name || p.price; });
+      return { name: v('name'), trade: v('trade'), city: v('city'), phone: v('phone'), telegram: v('telegram'), years: v('years'), prices: pr };
+    }
+    function mark(id, bad) { el.querySelector('[data-f="' + id + '"]').classList.toggle('err', bad); return bad; }
+
+    el.querySelector('#back').addEventListener('click', function () { history.back(); });
+    el.querySelector('#submit').addEventListener('click', function () {
+      var x = collect();
+      var digits = x.phone.replace(/\D/g, '');
+      var yearsOk = x.years === '' || (/^\d{1,2}$/.test(x.years) && Number(x.years) <= 60);
+      var bad = [
+        mark('name', x.name.length < 3),
+        mark('trade', !x.trade),
+        mark('city', !x.city),
+        mark('phone', digits.length < 9),
+        mark('telegram', x.telegram !== '' && !/^@?[A-Za-z0-9_]{5,32}$/.test(x.telegram)),
+        mark('years', !yearsOk)
+      ].some(Boolean);
+      if (bad) { var first = el.querySelector('.field.err'); if (first) first.scrollIntoView({ block: 'center' }); return; }
+      try { localStorage.setItem(KEY, JSON.stringify(x)); } catch (e) {}
+      // Server hali yo'q: ariza faqat shu qurilmada saqlanadi.
+      say('Ariza shu qurilmada saqlandi. Ko‘rib chiqishga yuborish tez orada qo‘shiladi.');
+      window.UstaApp.go('/profil');
+    });
+  }
+
+  window.UstaScreens = window.UstaScreens || {};
+  window.UstaScreens.profil = renderProfil;
+  window.UstaScreens.signup = renderSignup;
+})();

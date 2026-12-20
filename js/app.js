@@ -29,7 +29,8 @@
     '/smeta': { tab: 'smeta', title: 'Smeta', render: function (el, r, id) { window.UstaScreens.estimate(el, r, id); } },
     '/buyurtmalar': { tab: 'buyurtmalar', title: 'Buyurtmalar', render: function (el, r, id) { window.UstaScreens.orders(el, r, id); } },
     '/buyurtma': { tab: 'buyurtmalar', title: 'Buyurtma bosqichlari', render: function (el, r, id) { window.UstaScreens.orderDetail(el, r, id); } },
-    '/profil': { tab: 'profil', title: 'Profil', render: stub }
+    '/profil': { tab: 'profil', title: 'Profil', render: function (el, r, id) { window.UstaScreens.profil(el, r, id); } },
+    '/royxat': { tab: 'profil', title: 'Usta bo‘lib ro‘yxatdan o‘tish', hideTabbar: true, render: function (el, r, id) { window.UstaScreens.signup(el, r, id); } }
   };
 
   var screen = document.getElementById('screen');
@@ -81,7 +82,7 @@
 
     // Telegram "Orqaga" tugmasi: asosiy ekranlardan tashqarida ko'rinadi
     if (tg && tg.BackButton) {
-      var isDeep = p.base === '/usta' || p.base === '/buyurtma';
+      var isDeep = p.base === '/usta' || p.base === '/buyurtma' || p.base === '/royxat';
       if (isDeep) tg.BackButton.show(); else tg.BackButton.hide();
     }
   }

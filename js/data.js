@@ -48,6 +48,8 @@ window.USTA_DATA = {
     },
     { id: 'jasur', client: 'Jasur', job: 'Kanalizatsiya tozalash', date: 'Kecha', amount: '150 000 so‘m', status: 'Topshirildi', tone: 'grey', done: true }
   ],
+  // Ro'yxatdan o'tish formasi uchun shaharlar (Xorazm). Keyin butun O'zbekiston qo'shiladi.
+  cities: ['Urganch', 'Xiva', 'Xonqa', 'Shovot', 'Bog‘ot', 'Qo‘shko‘pir', 'Yangiariq', 'Gurlan', 'Hazorasp', 'Boshqa'],
   categories: ['Hammasi', 'Santexnik', 'Elektrik', 'Kafel', 'Shpaklyovka', 'Gipsokarton', 'Mebel'],
   masters: [
     {
