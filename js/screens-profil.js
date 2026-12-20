@@ -6,7 +6,7 @@
   var KEY = 'usta_royxat_qoralama'; // faqat shu qurilmada saqlanadi, serverga yuborilmaydi
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function say(msg) { if (tg && tg.showAlert) tg.showAlert(msg); else alert(msg); }
+  function say(msg) { msg = window.UstaI18n.t(msg); if (tg && tg.showAlert) tg.showAlert(msg); else alert(msg); }
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
 
   // ---- Profil tabi ----
@@ -20,8 +20,16 @@
       '<div><h1>Profil</h1><p class="sub">' + (name ? esc(name) : 'Xush kelibsiz') + '</p></div>' +
       '<section class="card promo"><b>Siz ustamisiz?</b><p>Ro‘yxatdan o‘ting: mijozlar sizni topadi, narxlaringiz va ish rasmlaringizni ko‘radi.</p>' +
       '<button type="button" class="btn" id="go">' + (saved ? 'Arizani ko‘rish' : 'Usta bo‘lib ro‘yxatdan o‘tish') + '</button></section>' +
+      '<section class="card promo"><b>Til</b><div class="langs" data-no-i18n="1" style="display:flex;gap:8px">' +
+        ['uz', 'ru'].map(function (l) {
+          return '<button type="button" class="chip' + (window.UstaI18n.lang() === l ? ' active' : '') + '" data-lang="' + l + '" style="flex:1">' + (l === 'uz' ? 'O‘zbekcha' : 'Русский') + '</button>';
+        }).join('') + '</div></section>' +
       (saved ? '<p class="hint">Ariza qoralamasi shu qurilmada saqlangan. Hali ko‘rib chiqishga yuborilmagan.</p>' : '');
     el.querySelector('#go').addEventListener('click', function () { window.UstaApp.go('/royxat'); });
+    el.querySelector('.langs').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-lang]');
+      if (b) window.UstaI18n.setLang(b.getAttribute('data-lang'));
+    });
   }
 
   // ---- Forma ----

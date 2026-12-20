@@ -115,6 +115,7 @@
     var tg = window.Telegram && window.Telegram.WebApp;
     function notReady() {
       var msg = 'Bu usta uchun aloqa ma’lumoti hali kiritilmagan.';
+      msg = window.UstaI18n.t(msg);
       if (tg && tg.showAlert) tg.showAlert(msg); else alert(msg);
     }
     el.querySelector('#call').addEventListener('click', function () {

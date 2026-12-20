@@ -1,0 +1,225 @@
+// Til: o'zbekcha (asosiy, kodda yozilgan) va ruscha (tarjima shu yerda).
+// Ekranlar o'zbekcha matn chizadi, ruscha tanlansa shu fayl matnni almashtiradi.
+// Yangi matn qo'shsangiz, ruscha tarjimasini RU lug'atiga yozing.
+(function () {
+  'use strict';
+  var KEY = 'usta_lang';
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var lang = 'uz';
+  var onChange = null;
+
+  // Apostrof va tirnoq turlarini bir xil qiladi, shunda lug'at kalitlari oson yoziladi.
+  function norm(s) {
+    return String(s).replace(/[\u2018\u2019\u02BB\u02BC`\u00B4]/g, "'").replace(/[\u201C\u201D]/g, '"');
+  }
+
+  var RU = {
+    // menyu
+    "Ustalar": "Мастера", "Smeta": "Смета", "Buyurtmalar": "Заказы", "Profil": "Профиль",
+    "Asosiy menyu": "Главное меню", "Orqaga": "Назад", "Xorazm": "Хорезм", "Til": "Язык",
+    // umumiy
+    "Hammasi": "Все", "Tanlang": "Выберите", "Tasdiqlangan": "Подтверждён", "Tekshirilmoqda": "На проверке",
+    "so'm": "сум",
+    // bosh sahifa
+    "Ishonchli ustani toping, narxni oldindan biling.": "Найдите надёжного мастера, узнайте цену заранее.",
+    "Usta topish": "Найти мастера", "Narxni hisoblash": "Рассчитать цену",
+    "Tasdiqlangan ustalar": "Проверенные мастера", "Ish rasmlari bor": "Есть фото работ", "Narx oldindan": "Цена заранее",
+    "Ta'mir bosqichlari: korobkadan topshirishgacha": "Этапы ремонта: от коробки до сдачи",
+    "Beton holat": "Бетон", "Boshlanish: bo'sh korobka": "Начало: пустая коробка",
+    "Suvoq": "Штукатурка", "Suvoqchi ishlaydi": "Работает штукатур",
+    "Elektr ishlari": "Электрика", "Elektrik ishlaydi": "Работает электрик",
+    "Potolok va LED": "Потолок и LED", "Gipsokarton ustasi ishlaydi": "Работает мастер по гипсокартону",
+    "Eshik, moulding, pol": "Двери, молдинги, пол", "Plotnik ishlaydi": "Работает плотник",
+    "Bo'yash": "Покраска", "Malyar ishlaydi": "Работает маляр",
+    "Tayyor uy": "Готовый дом", "Tozalash va jihozlash": "Уборка и расстановка мебели",
+    "Uy egasi qabul qildi": "Хозяин принял работу", "Hammasi kelishilgandek": "Всё как договаривались",
+    // ustalar
+    "Usta toping": "Найдите мастера", "Usta yoki xizmat nomi": "Имя мастера или услуга",
+    "Usta yoki xizmat qidirish": "Поиск мастера или услуги", "Mos ustalar": "Подходящие мастера",
+    "Hech narsa topilmadi": "Ничего не найдено",
+    "Santexnik": "Сантехник", "Elektrik": "Электрик", "Kafel": "Плитка", "Shpaklyovka": "Шпаклёвка",
+    "shpaklyovka": "шпаклёвка", "Gipsokarton": "Гипсокартон", "Mebel": "Мебель",
+    "Aziz Rahimov": "Азиз Рахимов", "Bobur Karimov": "Бобур Каримов", "Dilshod Yusupov": "Дилшод Юсупов",
+    "Urganch": "Ургенч", "Xiva": "Хива", "Xonqa": "Ханка", "Shovot": "Шават", "Bog'ot": "Багат",
+    "Qo'shko'pir": "Кошкупыр", "Yangiariq": "Янгиарык", "Gurlan": "Гурлен", "Hazorasp": "Хазарасп", "Boshqa": "Другой",
+    // usta profili
+    "Usta profili": "Профиль мастера", "Tasdiqlangan: telefoni tekshirilgan": "Подтверждён: телефон проверен",
+    "Oldingi ishlar": "Предыдущие работы", "Ish rasmi": "Фото работы", "Narxlar": "Цены", "Sharhlar": "Отзывы",
+    "Smesitel almashtirish": "Замена смесителя", "Kanalizatsiya tozalash": "Прочистка канализации",
+    "Suv isitgich ulash": "Подключение водонагревателя",
+    "Narxlar hali kiritilmagan": "Цены ещё не указаны", "Sharhlar hali yo'q": "Отзывов пока нет",
+    "Dilnoza": "Дильноза", "Aytilgan vaqtda keldi, narx kelishilgandek chiqdi.": "Пришёл вовремя, цена вышла как договаривались.",
+    "Qo'ng'iroq qilish": "Позвонить", "Telegramda yozish": "Написать в Telegram",
+    "Bu usta uchun aloqa ma'lumoti hali kiritilmagan.": "Контактные данные этого мастера ещё не указаны.",
+    // smeta
+    "Ish narxini taxminan hisoblang": "Примерно рассчитайте стоимость работы", "Ish turi": "Вид работы",
+    "Maydon, kv.m": "Площадь, м²", "Taxminiy narx": "Примерная цена", "Material narxi kirmaydi": "Стоимость материалов не включена",
+    "Kafel yotqizish": "Укладка плитки", "Pol": "Пол",
+    "Bu taxminiy hisob. O'rtacha narx ustalar kiritgan ma'lumotdan olinadi, aniq narxni usta o'lchab aytadi.":
+      "Это приблизительный расчёт. Средняя цена берётся из данных, указанных мастерами; точную цену мастер назовёт после замера.",
+    "Ustaga yuborish": "Отправить мастеру", "PDF qilib saqlash": "Сохранить в PDF",
+    "Ustaga yuborish tez orada qo'shiladi.": "Отправка мастеру скоро появится.",
+    // buyurtmalar
+    "Mijozlar va ish holati bir joyda": "Клиенты и статус работ в одном месте",
+    "Jarayonda": "В работе", "Tugagan": "Завершённые",
+    "Sardor": "Сардор", "Malika": "Малика", "Jasur": "Жасур",
+    "Elektr o'tkazish": "Прокладка электрики", "Hammom ta'miri": "Ремонт ванной",
+    "Bugun": "Сегодня", "Ertaga": "Завтра", "Kecha": "Вчера", "7/7 bosqich tugadi": "7/7 этапов завершено",
+    "Avans olindi": "Аванс получен", "Zamer": "Замер", "Qabulni kutmoqda": "Ждёт приёмки",
+    "Topshirildi": "Сдано", "Qabul qilindi": "Принято",
+    "Yangi buyurtma": "Новый заказ", "Buyurtma yo'q": "Заказов нет",
+    "Yangi buyurtma qo'shish tez orada qo'shiladi.": "Добавление нового заказа скоро появится.",
+    // buyurtma bosqichlari
+    "Orqaga, buyurtmalar ro'yxatiga": "Назад к списку заказов", "Usta yuklagan rasm": "Фото от мастера",
+    "Qora suvoq": "Черновая штукатурка", "Suvoq ishlari": "Штукатурные работы",
+    "Santexnika va elektr": "Сантехника и электрика", "Gidroizolyatsiya va shift": "Гидроизоляция и потолок",
+    "Kafel yotqizildi": "Плитка уложена", "Jihozlar o'rnatildi": "Оборудование установлено", "Tayyor hammom": "Готовая ванная",
+    "Suvoqchi": "Штукатур", "Santexnik va elektrik": "Сантехник и электрик",
+    "Gipsokarton va gidroizolyatsiya ustasi": "Мастер по гипсокартону и гидроизоляции",
+    "Plitkachi": "Плиточник", "Elektrik (LED va oyna)": "Электрик (LED и зеркало)",
+    "Rasmlarni ko'rib chiqing. Hammasi kelishilgandek bo'lsa, ishni qabul qiling.": "Просмотрите фото. Если всё как договаривались, примите работу.",
+    "Muammo bor": "Есть проблема", "Qabul qilish": "Принять", "Qaytarish": "Отменить",
+    "Muammo haqida xabar yuborish tez orada qo'shiladi.": "Сообщение о проблеме скоро появится.",
+    // profil va forma
+    "Xush kelibsiz": "Добро пожаловать", "Siz ustamisiz?": "Вы мастер?",
+    "Ro'yxatdan o'ting: mijozlar sizni topadi, narxlaringiz va ish rasmlaringizni ko'radi.": "Зарегистрируйтесь: клиенты найдут вас и увидят ваши цены и фото работ.",
+    "Usta bo'lib ro'yxatdan o'tish": "Зарегистрироваться как мастер", "Arizani ko'rish": "Посмотреть заявку",
+    "Ariza qoralamasi shu qurilmada saqlangan. Hali ko'rib chiqishga yuborilmagan.": "Черновик заявки сохранён на этом устройстве. Пока не отправлен на рассмотрение.",
+    "Ma'lumotlaringizni to'g'ri kiriting. Ariza tekshirilgandan keyin profilingizda \"Tasdiqlangan\" belgisi chiqadi.":
+      "Вводите данные верно. После проверки заявки в вашем профиле появится значок «Подтверждён».",
+    "Ism va familiya": "Имя и фамилия", "Kasbi": "Профессия", "Shahar": "Город", "Telefon raqami": "Номер телефона",
+    "Telegram nomi": "Имя в Telegram", "Necha yillik tajriba": "Стаж (лет)", "Narxlar (ixtiyoriy)": "Цены (по желанию)",
+    "Ish nomi": "Название работы", "Narxi, so'm": "Цена, сум",
+    "Ish rasmlarini keyingi qadamda yuborasiz. Faqat o'zingiz bajargan ishlarning haqiqiy rasmlarini yuklang.":
+      "Фото работ вы отправите на следующем шаге. Загружайте только настоящие фото своих работ.",
+    "Arizani saqlash": "Сохранить заявку",
+    "Ismingizni kiriting": "Введите имя", "Kasbni tanlang": "Выберите профессию", "Shaharni tanlang": "Выберите город",
+    "Telefonni to'liq kiriting": "Введите номер полностью", "Masalan: @nomingiz": "Например: @имя",
+    "Raqam kiriting (0-60)": "Введите число (0-60)",
+    "Ariza shu qurilmada saqlandi. Ko'rib chiqishga yuborish tez orada qo'shiladi.": "Заявка сохранена на этом устройстве. Отправка на рассмотрение скоро появится."
+  };
+  var DICT = {};
+  Object.keys(RU).forEach(function (k) { DICT[norm(k)] = RU[k]; });
+
+  function plural(n, one, few, many) {
+    var a = n % 100, b = n % 10;
+    if (a >= 11 && a <= 14) return many;
+    if (b === 1) return one;
+    if (b >= 2 && b <= 4) return few;
+    return many;
+  }
+
+  var MONTHS = { dekabr: 'декабря' };
+  var PATTERNS = [
+    [/^([\d ]+|—) so'mdan$/, function (m) { return 'от ' + m[1] + ' сум'; }],
+    [/^([\d ]+|—) so'm$/, function (m) { return m[1] + ' сум'; }],
+    [/^\((\d+) sharh\)$/, function (m) { return '(' + m[1] + ' ' + plural(+m[1], 'отзыв', 'отзыва', 'отзывов') + ')'; }],
+    [/^· (\d+) sharh · (\d+) yil tajriba$/, function (m) {
+      return '· ' + m[1] + ' ' + plural(+m[1], 'отзыв', 'отзыва', 'отзывов') + ' · ' + m[2] + ' ' + plural(+m[2], 'год', 'года', 'лет') + ' опыта';
+    }],
+    [/^(\d+) hafta oldin$/, function (m) { return m[1] + ' ' + plural(+m[1], 'неделю', 'недели', 'недель') + ' назад'; }],
+    [/^(\d+(?:[.,]\d+)?) kv\.m$/, function (m) { return m[1] + ' м²'; }],
+    [/^(\d+) xona$/, function (m) { return m[1] + ' ' + plural(+m[1], 'комната', 'комнаты', 'комнат'); }],
+    [/^Ish haqi: (.+) kv\.m × (.+) so'm$/, function (m) { return 'Оплата работы: ' + m[1] + ' м² × ' + m[2] + ' сум'; }],
+    [/^Bosqich (\d+\/\d+)$/, function (m) { return 'Этап ' + m[1]; }],
+    [/^Hamma (\d+) bosqich tugadi$/, function (m) { return 'Все ' + m[1] + ' ' + plural(+m[1], 'этап', 'этапа', 'этапов') + ' завершены'; }],
+    [/^Usta: (.+)$/, function (m) { return 'Мастер: ' + tr(m[1]); }],
+    [/^(\d+)-bosqich: (.+)$/, function (m) { return m[1] + '-й этап: ' + tr(m[2]); }],
+    [/^(\d+)-dekabr$/, function (m) { return m[1] + ' ' + MONTHS.dekabr; }],
+    [/^(\d+) yulduz$/, function (m) { return m[1] + ' ' + plural(+m[1], 'звезда', 'звезды', 'звёзд'); }],
+    [/^(\d+) \/ (\d+): (.+)$/, function (m) { return m[1] + ' / ' + m[2] + ': ' + tr(m[3]); }],
+    [/^(\d+)-ish nomi$/, function (m) { return 'Название ' + m[1] + '-й работы'; }],
+    [/^(\d+)-ish narxi$/, function (m) { return 'Цена ' + m[1] + '-й работы'; }]
+  ];
+
+  // Bitta matnni ruschaga o'giradi (topilmasa o'zini qaytaradi)
+  function tr(text) {
+    var s = norm(text), lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0], core = s.trim();
+    if (!core) return text;
+    var out = translateCore(core);
+    return out === core ? text : lead + out + tail;
+  }
+  function translateCore(core) {
+    if (DICT.hasOwnProperty(core)) return DICT[core];
+    for (var i = 0; i < PATTERNS.length; i++) {
+      var m = core.match(PATTERNS[i][0]);
+      if (m) return PATTERNS[i][1](m);
+    }
+    var seps = [' · ', ', '];
+    for (var j = 0; j < seps.length; j++) {
+      if (core.indexOf(seps[j]) !== -1) {
+        return core.split(seps[j]).map(function (p) { return translateCore(p); }).join(seps[j]);
+      }
+    }
+    return core;
+  }
+
+  var ATTRS = ['placeholder', 'aria-label', 'aria-valuetext', 'title'];
+
+  function walk(node) {
+    if (lang !== 'ru' || !node) return;
+    if (node.nodeType === 3) {
+      var v = tr(node.nodeValue);
+      if (v !== node.nodeValue) node.nodeValue = v;
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    var tag = node.tagName;
+    if (tag === 'SCRIPT' || tag === 'STYLE' || node.hasAttribute('data-no-i18n')) return;
+    if (node.hasAttribute('data-ru-html')) {
+      node.innerHTML = node.getAttribute('data-ru-html');
+      node.removeAttribute('data-ru-html');
+      return;
+    }
+    ATTRS.forEach(function (a) {
+      if (node.hasAttribute(a)) {
+        var cur = node.getAttribute(a), nv = tr(cur);
+        if (nv !== cur) node.setAttribute(a, nv);
+      }
+    });
+    for (var c = node.firstChild; c; c = c.nextSibling) walk(c);
+  }
+
+  function observe() {
+    var obs = new MutationObserver(function (records) {
+      if (lang !== 'ru') return;
+      records.forEach(function (r) {
+        if (r.type === 'childList') { for (var i = 0; i < r.addedNodes.length; i++) walk(r.addedNodes[i]); }
+        else if (r.type === 'characterData') walk(r.target);
+        else if (r.type === 'attributes') walk(r.target);
+      });
+    });
+    ['screen', 'tabbar'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) obs.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+    });
+  }
+
+  function setLang(l, silent) {
+    lang = l === 'ru' ? 'ru' : 'uz';
+    try { localStorage.setItem(KEY, lang); } catch (e) {}
+    document.documentElement.lang = lang;
+    if (!silent && onChange) onChange();
+    walk(document.getElementById('tabbar'));
+  }
+
+  function init(cb) {
+    onChange = cb;
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    var user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    var guess = user && user.language_code === 'ru' ? 'ru' : 'uz';
+    lang = saved === 'ru' || saved === 'uz' ? saved : guess;
+    document.documentElement.lang = lang;
+    observe();
+    walk(document.getElementById('tabbar'));
+  }
+
+  window.UstaI18n = {
+    init: init, setLang: setLang,
+    lang: function () { return lang; },
+    // Dastur ichidan chaqiriladigan xabarlar uchun (alert va h.k.)
+    t: function (s) { return lang === 'ru' ? tr(s) : s; },
+    apply: function (root) { walk(root); }
+  };
+})();

@@ -8,7 +8,7 @@
   var tg = window.Telegram && window.Telegram.WebApp;
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function say(msg) { if (tg && tg.showAlert) tg.showAlert(msg); else alert(msg); }
+  function say(msg) { msg = window.UstaI18n.t(msg); if (tg && tg.showAlert) tg.showAlert(msg); else alert(msg); }
   function find(id) { return D.orders.filter(function (o) { return o.id === id; })[0]; }
   function view(o) { // qabul qilingan bo'lsa holatni almashtiramiz
     return accepted[o.id] ? { status: 'Qabul qilindi', tone: 'green', done: true } : { status: o.status, tone: o.tone, done: o.done };

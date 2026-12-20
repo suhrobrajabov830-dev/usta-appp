@@ -48,10 +48,10 @@
     tabbar.innerHTML = TABS.map(function (t) {
       return '<button type="button" class="tab" data-route="' + t.route + '" data-tab="' + t.id + '">' + svg(ICONS[t.id]) + t.label + '</button>';
     }).join('');
-    tabbar.addEventListener('click', function (e) {
+    tabbar.onclick = function (e) {
       var b = e.target.closest('.tab');
       if (b) go(b.getAttribute('data-route'));
-    });
+    };
   }
 
   function go(path) {
@@ -91,6 +91,7 @@
 
   window.UstaApp = { go: go };
   window.addEventListener('hashchange', render);
+  window.UstaI18n.init(function () { buildTabbar(); render(); });
   buildTabbar();
   render();
 })();

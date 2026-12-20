@@ -25,7 +25,7 @@
         '<button type="button" class="capsule loc2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5C27A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>Xorazm</button></div>' +
       '</div>' +
       '<div class="sheet">' +
-        '<div><h1>Uyingiz <span>shunday</span> bo‘lsin</h1><p class="lead">Ishonchli ustani toping, narxni oldindan biling.</p></div>' +
+        '<div><h1 data-ru-html="Пусть ваш дом будет <span>таким</span>">Uyingiz <span>shunday</span> bo‘lsin</h1><p class="lead">Ishonchli ustani toping, narxni oldindan biling.</p></div>' +
         '<div class="stepper">' +
           '<div class="st-top"><span class="st-num" aria-hidden="true"></span><div class="st-txt"><span class="st-title"></span><span class="st-who"></span></div>' +
           '<span class="st-done" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></span></div>' +
