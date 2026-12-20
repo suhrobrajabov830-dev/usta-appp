@@ -224,6 +224,7 @@ h2{margin:0;font-size:14px;font-weight:600;color:var(--text2)}
 .promo b{font-size:16px;line-height:22px;font-weight:700}
 .promo p{margin:0;font-size:14px;line-height:20px;color:var(--text2)}
 .form .pbody{gap:14px}
+.form .pbody>*{flex-shrink:0}
 .field{display:flex;flex-direction:column;gap:6px}
 .field>span{font-size:14px;font-weight:600;color:var(--text2)}
 .field input,.field select{width:100%;height:48px;border:1px solid var(--input-border);border-radius:12px;background:#fff;padding:0 14px;font-size:16px;color:var(--text);font-family:inherit}

@@ -41,6 +41,13 @@
     el.onclick = null;
     el.className = 'screen flush form';
     var d = load() || { prices: [{}, {}, {}] };
+    // Telegram akkauntidan ism va @username ni avtomatik olamiz (bo'sh bo'lsa)
+    var tu = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (tu) {
+      if (!d.name) d.name = [tu.first_name, tu.last_name].filter(Boolean).join(' ');
+      if (!d.telegram && tu.username) d.telegram = '@' + tu.username;
+    }
+    var canContact = !!(tg && tg.requestContact && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9'));
     var trades = D.categories.filter(function (c) { return c !== 'Hammasi'; });
     var opt = function (list, cur, ph) {
       return '<option value="">' + ph + '</option>' + list.map(function (x) {
@@ -63,6 +70,7 @@
           field('city', 'Shahar', '<select id="city">' + opt(D.cities, d.city, 'Tanlang') + '</select>', 'Shaharni tanlang') +
         '</div>' +
         field('phone', 'Telefon raqami', '<input type="tel" id="phone" inputmode="tel" placeholder="+998 90 123 45 67" value="' + esc(d.phone || '') + '">', 'Telefonni to‘liq kiriting') +
+        (canContact ? '<button type="button" class="btn btn-outline" id="getphone" style="flex:none;height:44px;font-size:14px;border-width:1.5px;margin-top:-6px">Raqamni Telegramdan olish</button>' : '') +
         field('telegram', 'Telegram nomi', '<input type="text" id="telegram" placeholder="@nomingiz" value="' + esc(d.telegram || '') + '">', 'Masalan: @nomingiz') +
         field('years', 'Necha yillik tajriba', '<input type="text" inputmode="numeric" id="years" value="' + esc(d.years || '') + '">', 'Raqam kiriting (0-60)') +
         '<div class="field"><span>Narxlar (ixtiyoriy)</span>' + prices + '</div>' +
@@ -80,6 +88,20 @@
     function mark(id, bad) { el.querySelector('[data-f="' + id + '"]').classList.toggle('err', bad); return bad; }
 
     el.querySelector('#back').addEventListener('click', function () { history.back(); });
+    var gp = el.querySelector('#getphone');
+    if (gp) gp.addEventListener('click', function () {
+      // Telegram foydalanuvchidan raqamini ulashishga ruxsat so'raydi
+      tg.requestContact(function (shared, res) {
+        var c = res && res.responseUnsafe && res.responseUnsafe.contact;
+        if (shared && c && c.phone_number) {
+          var p = String(c.phone_number).replace(/[^\d+]/g, '');
+          el.querySelector('#phone').value = p.charAt(0) === '+' ? p : '+' + p;
+          mark('phone', false);
+        } else if (!shared) {
+          say('Raqam ulashilmadi. Uni qo‘lda kiritishingiz mumkin.');
+        }
+      });
+    });
     el.querySelector('#submit').addEventListener('click', function () {
       var x = collect();
       var digits = x.phone.replace(/\D/g, '');

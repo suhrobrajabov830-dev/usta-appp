@@ -92,7 +92,8 @@
     "Ish nomi": "Название работы", "Narxi, so'm": "Цена, сум",
     "Ish rasmlarini keyingi qadamda yuborasiz. Faqat o'zingiz bajargan ishlarning haqiqiy rasmlarini yuklang.":
       "Фото работ вы отправите на следующем шаге. Загружайте только настоящие фото своих работ.",
-    "Arizani saqlash": "Сохранить заявку", "Arizani yuborish": "Отправить заявку",
+    "Arizani saqlash": "Сохранить заявку", "Raqamni Telegramdan olish": "Взять номер из Telegram",
+    "Raqam ulashilmadi. Uni qo'lda kiritishingiz mumkin.": "Номер не передан. Можно ввести его вручную.", "Arizani yuborish": "Отправить заявку",
     "Ismingizni kiriting": "Введите имя", "Kasbni tanlang": "Выберите профессию", "Shaharni tanlang": "Выберите город",
     "Telefonni to'liq kiriting": "Введите номер полностью", "Masalan: @nomingiz": "Например: @имя",
     "Raqam kiriting (0-60)": "Введите число (0-60)",
