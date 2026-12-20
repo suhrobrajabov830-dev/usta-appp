@@ -1,0 +1,133 @@
+// Ustalar ro'yxati (Main) va Usta profili (Profile) ekranlari (2-bosqich)
+(function () {
+  'use strict';
+  var D = window.USTA_DATA;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>';
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>';
+
+  // ---- Ustalar ekrani ----
+  var state = { cat: 'Hammasi', q: '' };
+
+  function masterCard(m) {
+    return '<button type="button" class="card mcard" data-id="' + esc(m.id) + '">' +
+      '<div class="avatar" aria-hidden="true">' + esc(m.initials) + '</div>' +
+      '<div class="info">' +
+        '<span class="mname">' + esc(m.name) + '</span>' +
+        '<span class="mjob">' + esc(m.jobLabel) + ' · ' + esc(m.city) + '</span>' +
+        '<div class="rate">' + STAR + '<b>' + esc(m.rating) + '</b><span>(' + m.reviewCount + ' sharh)</span></div>' +
+        '<div class="mfoot">' +
+          '<span class="badge' + (m.verified ? ' ok' : '') + '">' + (m.verified ? CHECK : '') + (m.verified ? 'Tasdiqlangan' : 'Tekshirilmoqda') + '</span>' +
+          '<span class="mprice">' + esc(m.priceFrom) + '</span>' +
+        '</div>' +
+      '</div></button>';
+  }
+
+  function filtered() {
+    var q = state.q.trim().toLowerCase();
+    return D.masters.filter(function (m) {
+      var okCat = state.cat === 'Hammasi' || m.trades.indexOf(state.cat) !== -1;
+      var okQ = !q || (m.name + ' ' + m.jobLabel + ' ' + m.city).toLowerCase().indexOf(q) !== -1;
+      return okCat && okQ;
+    });
+  }
+
+  function renderList(el) {
+    var list = filtered();
+    el.querySelector('#mlist').innerHTML = list.length ? list.map(masterCard).join('') : '<p class="empty">Hech narsa topilmadi</p>';
+    var chips = el.querySelectorAll('.chip');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('active', chips[i].getAttribute('data-cat') === state.cat);
+    }
+  }
+
+  function renderMain(el) {
+    el.className = 'screen';
+    el.innerHTML =
+      '<button type="button" class="loc"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>Xorazm' +
+      '<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>' +
+      '<h1>Usta toping</h1>' +
+      '<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>' +
+      '<input type="text" id="q" aria-label="Usta yoki xizmat qidirish" placeholder="Usta yoki xizmat nomi"></label>' +
+      '<div class="chips">' + D.categories.map(function (c) {
+        return '<button type="button" class="chip" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
+      }).join('') + '</div>' +
+      '<h2>Mos ustalar</h2><div id="mlist" style="display:flex;flex-direction:column;gap:12px"></div>';
+    var input = el.querySelector('#q');
+    input.value = state.q;
+    input.addEventListener('input', function () { state.q = input.value; renderList(el); });
+    el.querySelector('.chips').addEventListener('click', function (e) {
+      var b = e.target.closest('.chip');
+      if (b) { state.cat = b.getAttribute('data-cat'); renderList(el); }
+    });
+    el.querySelector('#mlist').addEventListener('click', function (e) {
+      var c = e.target.closest('.mcard');
+      if (c) window.UstaApp.go('/usta/' + c.getAttribute('data-id'));
+    });
+    renderList(el);
+  }
+
+  // ---- Usta profili ----
+  function renderProfile(el, route, id) {
+    var m = D.masters.filter(function (x) { return x.id === id; })[0];
+    if (!m) { window.UstaApp.go('/ustalar'); return; }
+    el.className = 'screen flush';
+
+    var slots = '';
+    for (var i = 0; i < 3; i++) {
+      slots += m.works[i]
+        ? '<div class="slot"><img src="' + esc(m.works[i]) + '" alt="Ish rasmi"></div>'
+        : '<div class="slot">Ish rasmi</div>';
+    }
+    var prices = m.prices.length ? '<div class="card ptable">' + m.prices.map(function (p) {
+      return '<div class="prow"><span>' + esc(p.name) + '</span><b>' + esc(p.price) + '</b></div>';
+    }).join('') + '</div>' : '<p class="empty">Narxlar hali kiritilmagan</p>';
+    var reviews = m.reviews.length ? m.reviews.map(function (r) {
+      var stars = ''; for (var s = 0; s < r.stars; s++) stars += STAR;
+      return '<article class="card review"><div class="top"><b>' + esc(r.author) + '</b><span>' + esc(r.when) + '</span></div>' +
+        '<div class="stars" aria-label="' + r.stars + ' yulduz">' + stars + '</div><p>' + esc(r.text) + '</p></article>';
+    }).join('') : '<p class="empty">Sharhlar hali yo‘q</p>';
+
+    el.innerHTML =
+      '<div class="topbar"><button type="button" id="back" aria-label="Orqaga"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span>Usta profili</span></div>' +
+      '<div class="pbody">' +
+        '<section class="card phead"><div class="row"><div class="avatar lg" aria-hidden="true">' + esc(m.initials) + '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:3px;min-width:0"><h1>' + esc(m.name) + '</h1>' +
+          '<span class="sub">' + esc(m.jobLabel) + ' · ' + esc(m.city) + ', ' + esc(m.region) + '</span>' +
+          '<div class="rate">' + STAR + '<b>' + esc(m.rating) + '</b><span>· ' + m.reviewCount + ' sharh · ' + m.years + ' yil tajriba</span></div></div></div>' +
+          (m.verified
+            ? '<div class="verify">' + CHECK + 'Tasdiqlangan: telefoni tekshirilgan</div>'
+            : '<div class="verify pending">Tekshirilmoqda</div>') +
+        '</section>' +
+        '<section class="sec"><h2>Oldingi ishlar</h2><div class="works">' + slots + '</div></section>' +
+        '<section class="sec"><h2>Narxlar</h2>' + prices + '</section>' +
+        '<section class="sec"><h2>Sharhlar</h2>' + reviews + '</section>' +
+      '</div>' +
+      '<div class="actions"><button type="button" class="btn call" id="call"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>Qo‘ng‘iroq qilish</button>' +
+      '<button type="button" class="btn btn-outline write" id="write">Telegramda yozish</button></div>';
+
+    el.querySelector('#back').addEventListener('click', function () { history.back(); });
+    var tg = window.Telegram && window.Telegram.WebApp;
+    function notReady() {
+      var msg = 'Bu usta uchun aloqa ma’lumoti hali kiritilmagan.';
+      if (tg && tg.showAlert) tg.showAlert(msg); else alert(msg);
+    }
+    el.querySelector('#call').addEventListener('click', function () {
+      if (m.phone) location.href = 'tel:' + m.phone; else notReady();
+    });
+    el.querySelector('#write').addEventListener('click', function () {
+      if (!m.telegram) return notReady();
+      var url = 'https://t.me/' + m.telegram.replace(/^@/, '');
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
+    });
+  }
+
+  window.UstaScreens = window.UstaScreens || {};
+  window.UstaScreens.main = renderMain;
+  window.UstaScreens.profile = renderProfile;
+})();
