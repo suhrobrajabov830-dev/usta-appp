@@ -24,7 +24,7 @@
         ['uz', 'ru'].map(function (l) {
           return '<button type="button" class="chip' + (window.UstaI18n.lang() === l ? ' active' : '') + '" data-lang="' + l + '" style="flex:1">' + (l === 'uz' ? 'O‘zbekcha' : 'Русский') + '</button>';
         }).join('') + '</div></section>' +
-      (saved ? '<p class="hint">Ariza qoralamasi shu qurilmada saqlangan. Hali ko‘rib chiqishga yuborilmagan.</p>' : '');
+      (saved ? '<p class="hint">' + (saved.sent ? 'Ariza yuborilgan. Ko‘rib chiqilmoqda.' : 'Ariza qoralamasi shu qurilmada saqlangan. Hali ko‘rib chiqishga yuborilmagan.') + '</p>' : '');
     el.querySelector('#go').addEventListener('click', function () { window.UstaApp.go('/royxat'); });
     el.querySelector('.langs').addEventListener('click', function (e) {
       var b = e.target.closest('[data-lang]');
@@ -44,7 +44,7 @@
     var trades = D.categories.filter(function (c) { return c !== 'Hammasi'; });
     var opt = function (list, cur, ph) {
       return '<option value="">' + ph + '</option>' + list.map(function (x) {
-        return '<option' + (x === cur ? ' selected' : '') + '>' + esc(x) + '</option>';
+        return '<option value="' + esc(x) + '"' + (x === cur ? ' selected' : '') + '>' + esc(x) + '</option>';
       }).join('');
     };
     var prices = [0, 1, 2].map(function (i) {
@@ -68,7 +68,7 @@
         '<div class="field"><span>Narxlar (ixtiyoriy)</span>' + prices + '</div>' +
         '<p class="hint">Ish rasmlarini keyingi qadamda yuborasiz. Faqat o‘zingiz bajargan ishlarning haqiqiy rasmlarini yuklang.</p>' +
       '</div>' +
-      '<div class="actions"><button type="button" class="btn" id="submit" style="flex:1">Arizani saqlash</button></div>';
+      '<div class="actions"><button type="button" class="btn" id="submit" style="flex:1">' + (((window.USTA_CONFIG && window.USTA_CONFIG.apiUrl) && tg && tg.initData) ? 'Arizani yuborish' : 'Arizani saqlash') + '</button></div>';
 
     var v = function (id) { return (el.querySelector('#' + id).value || '').trim(); };
     function collect() {
@@ -94,9 +94,43 @@
       ].some(Boolean);
       if (bad) { var first = el.querySelector('.field.err'); if (first) first.scrollIntoView({ block: 'center' }); return; }
       try { localStorage.setItem(KEY, JSON.stringify(x)); } catch (e) {}
-      // Server hali yo'q: ariza faqat shu qurilmada saqlanadi.
-      say('Ariza shu qurilmada saqlandi. Ko‘rib chiqishga yuborish tez orada qo‘shiladi.');
-      window.UstaApp.go('/profil');
+      var api = (window.USTA_CONFIG && window.USTA_CONFIG.apiUrl) || '';
+      var initData = tg && tg.initData;
+      if (!api || !initData) {
+        // Server ulanmagan yoki Telegram dan tashqarida ochilgan: faqat qurilmada saqlanadi.
+        say('Ariza shu qurilmada saqlandi. Ko‘rib chiqishga yuborish tez orada qo‘shiladi.');
+        window.UstaApp.go('/profil');
+        return;
+      }
+      var btn = el.querySelector('#submit');
+      var label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Yuborilmoqda...';
+      // Bepul server uxlab yotgan bo'lishi mumkin: uyg'onishi uchun 60 soniyagacha kutamiz.
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, 60000);
+      fetch(api + '/apply', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+        body: JSON.stringify({ initData: initData, form: x })
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; });
+      }).then(function (res) {
+        if (res.body && res.body.ok) {
+          x.sent = true;
+          try { localStorage.setItem(KEY, JSON.stringify(x)); } catch (e) {}
+          say('Ariza yuborildi. Tez orada siz bilan bog‘lanamiz.');
+          window.UstaApp.go('/profil');
+        } else if (res.status === 429) {
+          say('Ariza yaqinda yuborilgan. Bir daqiqadan keyin qayta urinib ko‘ring.');
+        } else {
+          say('Yuborib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.');
+        }
+      }).catch(function () {
+        say('Yuborib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.');
+      }).then(function () {
+        clearTimeout(timer);
+        if (el.contains(btn)) { btn.disabled = false; btn.textContent = label; }
+      });
     });
   }
 

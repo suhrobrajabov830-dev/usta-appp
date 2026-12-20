@@ -1,0 +1,16 @@
+# Render Blueprint: bepul web servis (arizalarni Telegram ga yuboradi)
+services:
+  - type: web
+    name: usta-api
+    runtime: python
+    plan: free
+    buildCommand: echo "no dependencies"
+    startCommand: python server/main.py
+    healthCheckPath: /health
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_CHAT_ID
+        sync: false
+      - key: ALLOWED_ORIGIN
+        value: https://suhrobrajabov830-dev.github.io

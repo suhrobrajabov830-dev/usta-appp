@@ -92,10 +92,15 @@
     "Ish nomi": "Название работы", "Narxi, so'm": "Цена, сум",
     "Ish rasmlarini keyingi qadamda yuborasiz. Faqat o'zingiz bajargan ishlarning haqiqiy rasmlarini yuklang.":
       "Фото работ вы отправите на следующем шаге. Загружайте только настоящие фото своих работ.",
-    "Arizani saqlash": "Сохранить заявку",
+    "Arizani saqlash": "Сохранить заявку", "Arizani yuborish": "Отправить заявку",
     "Ismingizni kiriting": "Введите имя", "Kasbni tanlang": "Выберите профессию", "Shaharni tanlang": "Выберите город",
     "Telefonni to'liq kiriting": "Введите номер полностью", "Masalan: @nomingiz": "Например: @имя",
     "Raqam kiriting (0-60)": "Введите число (0-60)",
+    "Yuborilmoqda...": "Отправка...", "Ariza yuborilgan. Ko'rib chiqilmoqda.": "Заявка отправлена. Рассматривается.",
+    "Ariza yuborildi. Tez orada siz bilan bog'lanamiz.": "Заявка отправлена. Скоро мы свяжемся с вами.",
+    "Ariza yaqinda yuborilgan. Bir daqiqadan keyin qayta urinib ko'ring.": "Заявка уже недавно отправлена. Повторите через минуту.",
+    "Yuborib bo'lmadi. Birozdan keyin qayta urinib ko'ring.": "Не удалось отправить. Повторите попытку чуть позже.",
+    "Yuborib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.": "Не удалось отправить. Проверьте интернет и повторите.",
     "Ariza shu qurilmada saqlandi. Ko'rib chiqishga yuborish tez orada qo'shiladi.": "Заявка сохранена на этом устройстве. Отправка на рассмотрение скоро появится."
   };
   var DICT = {};
