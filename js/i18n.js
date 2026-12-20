@@ -221,7 +221,20 @@
     walk(document.getElementById('tabbar'));
   }
 
+  // Ekran tepasidagi "UZ | RU" almashtirgich (tema: 'dark' rasm ustida, 'light' oddiy fonda)
+  function switcherHTML(theme) {
+    return '<div class="lsw ' + theme + '" data-no-i18n="1" role="group" aria-label="Til / Язык">' +
+      ['uz', 'ru'].map(function (l) {
+        return '<button type="button" data-setlang="' + l + '" class="' + (lang === l ? 'on' : '') + '" aria-pressed="' + (lang === l) + '">' + l.toUpperCase() + '</button>';
+      }).join('') + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-setlang]');
+    if (b && b.getAttribute('data-setlang') !== lang) setLang(b.getAttribute('data-setlang'));
+  });
+
   window.UstaI18n = {
+    switcher: switcherHTML,
     init: init, setLang: setLang,
     lang: function () { return lang; },
     // Dastur ichidan chaqiriladigan xabarlar uchun (alert va h.k.)

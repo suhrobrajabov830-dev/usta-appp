@@ -235,3 +235,13 @@ h2{margin:0;font-size:14px;font-weight:600;color:var(--text2)}
 .pricerow{display:grid;grid-template-columns:1.5fr 1fr;gap:8px}
 .hint{font-size:13px;line-height:18px;color:var(--text2)}
 .done-card{align-items:flex-start}
+
+/* ---- UZ / RU almashtirgich ---- */
+.lsw{display:flex;height:44px;border-radius:22px;overflow:hidden;pointer-events:auto;flex:none}
+.lsw button{min-width:44px;height:44px;padding:0 10px;border:0;border-radius:22px;font-size:13px;font-weight:700;background:transparent;font-family:inherit}
+.lsw.dark{background:var(--photo-capsule);border:1px solid rgba(255,255,255,0.35)}
+.lsw.dark button{color:#fff}
+.lsw.dark button.on{background:#fff;color:var(--text)}
+.lsw.light{background:#fff;border:1px solid var(--input-border)}
+.lsw.light button{color:var(--text2)}
+.lsw.light button.on{background:var(--primary);color:#fff}
