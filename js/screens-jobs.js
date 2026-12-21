@@ -24,7 +24,8 @@
         (j.mine
           ? '<button type="button" class="btn btn-outline" data-del="1">E‘lonni o‘chirish</button>'
           : '<button type="button" class="btn" data-call="' + esc(j.phone) + '">Qo‘ng‘iroq qilish</button>' +
-            (j.telegram ? '<button type="button" class="btn btn-outline" data-tg="' + esc(j.telegram) + '">Telegramda yozish</button>' : '')) +
+            (j.telegram ? '<button type="button" class="btn btn-outline" data-tg="' + esc(j.telegram) + '">Telegramda yozish</button>' : '') +
+            '<button type="button" class="linkbtn" data-rep="1">Shikoyat qilish</button>') +
       '</div></article>';
   }
 
@@ -64,6 +65,8 @@
         if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
         return;
       }
+      var rp = e.target.closest('[data-rep]');
+      if (rp) { api.report('job', rp.closest('.jcard').getAttribute('data-id')); return; }
       var d = e.target.closest('[data-del]');
       if (d) {
         var id = d.closest('.jcard').getAttribute('data-id');

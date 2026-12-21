@@ -5,6 +5,7 @@ Vazifalari:
                   egasiga Telegram da "Tasdiqlash / Rad etish" tugmalari bilan xabar boradi.
   POST /tg      - Telegram webhook: egasi tugmani bossa, usta holati o'zgaradi.
   GET  /masters - ustalar ro'yxati (faqat Telegram ichidan, initData tekshiriladi).
+  POST /report  - shikoyat egasiga botda yuboriladi.
   POST /review  - mijoz ustaga baho va sharh qoldiradi.
   POST /profile - usta o'z narxlarini saqlaydi.
   POST /photo   - usta ish rasmini qo'shadi/o'chiradi (rasm bazada saqlanadi).
@@ -53,6 +54,7 @@ INITDATA_MAX_AGE = 24 * 3600
 RATE_SECONDS = 60
 REVIEW_RATE_SECONDS = 10
 _last_apply = {}   # user_id -> oxirgi ariza vaqti
+_last_report = {}
 _last_review = {}  # user_id -> oxirgi baho vaqti
 _last_job = {}     # user_id -> oxirgi e'lon vaqti
 _cache = {"t": 0, "rows": None}
@@ -259,7 +261,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?")[0]
-        if path not in ("/apply", "/review", "/tg", "/profile", "/photo", "/job", "/job/delete"):
+        if path not in ("/apply", "/review", "/tg", "/profile", "/photo", "/job", "/job/delete", "/report"):
             return self._send(404, {"ok": False})
         data = self._json(MAX_PHOTO_BODY if path == "/photo" else MAX_BODY)
         if data is None:
@@ -280,6 +282,8 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as exc:
                 print("xato", path, exc, flush=True)
                 return self._send(502, {"ok": False, "error": "baza"})
+        if path == "/report":
+            return self.on_report(user, data)
         return self.on_review(user, data)
 
     # ---- usta profili: narxlar va rasmlar ----
@@ -467,6 +471,36 @@ class Handler(BaseHTTPRequestHandler):
             print("baho xato:", exc, flush=True)
             return self._send(502, {"ok": False, "error": "baza"})
         _last_review[user["id"]] = now
+        self._send(200, {"ok": True})
+
+    # ---- Shikoyat: egasiga botda xabar ----
+    def on_report(self, user, data):
+        kind = data.get("kind")
+        rid = str(data.get("id") or "")
+        reason = clean(data.get("reason"), 40)
+        if kind not in ("master", "job") or not re.match(r"^[0-9a-zA-Z-]{1,40}$", rid) or not reason:
+            return self._send(400, {"ok": False, "error": "forma"})
+        if not (BOT_TOKEN and ADMIN_CHAT_ID):
+            return self._send(503, {"ok": False, "error": "bot"})
+        now = time.time()
+        if now - _last_report.get(user["id"], 0) < 30:
+            return self._send(429, {"ok": False, "error": "tez-tez"})
+        try:
+            if kind == "master":
+                r = sb("GET", "masters?id=eq.%s&select=name,trade,city,phone,tg_id" % rid) if UUID_RE.match(rid) else []
+                what = "Usta: %s, %s, %s, %s (tg id %s)" % (r[0]["name"], r[0]["trade"], r[0]["city"], r[0]["phone"], r[0]["tg_id"]) if r else ""
+            else:
+                r = sb("GET", "jobs?id=eq.%s&select=trade,qty,city,phone,tg_id,note" % rid)
+                what = "E'lon: %s x%s, %s, %s, \"%s\" (tg id %s)" % (r[0]["trade"], r[0]["qty"], r[0]["city"], r[0]["phone"], r[0]["note"] or "", r[0]["tg_id"]) if r else ""
+            if not what:
+                return self._send(404, {"ok": False, "error": "yoq"})
+            uname = user.get("username")
+            send(ADMIN_CHAT_ID, "Shikoyat\nSabab: %s\n%s\n\nShikoyatchi: %s%s (id %s)" % (
+                reason, what, clean(user.get("first_name"), 40), " @" + uname if uname else "", user["id"]))
+        except Exception as exc:
+            print("shikoyat xato:", exc, flush=True)
+            return self._send(502, {"ok": False, "error": "baza"})
+        _last_report[user["id"]] = now
         self._send(200, {"ok": True})
 
     # ---- Telegram tugmalari ----

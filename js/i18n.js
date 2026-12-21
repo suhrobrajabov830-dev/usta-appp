@@ -106,6 +106,9 @@
   };
 
   Object.assign(RU, {
+    'Shikoyat qilish': 'Пожаловаться', 'Shikoyat': 'Жалоба', 'Nima bo‘ldi?': 'Что случилось?',
+    'Soxta yoki yolg‘on': 'Ложь или обман', 'Yomon xizmat': 'Плохая работа', 'Haqorat yoki spam': 'Оскорбления или спам', 'Boshqa': 'Другое',
+    'Rahmat! Shikoyatingiz yuborildi.': 'Спасибо! Жалоба отправлена.', 'Yuborib bo‘lmadi. Keyinroq urinib ko‘ring.': 'Не удалось отправить. Попробуйте позже.',
     "Ishchi kerak": "Нужен работник", "E'lon berish": "Дать объявление", "+ E'lon berish": "+ Дать объявление",
     "E'lonlar faqat Telegram ichida ko'rinadi.": "Объявления видны только внутри Telegram.",
     "E'lonlarni yuklab bo'lmadi. Internetni tekshiring.": "Не удалось загрузить объявления. Проверьте интернет.",

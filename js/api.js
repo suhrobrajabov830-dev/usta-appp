@@ -69,6 +69,27 @@
     });
   };
 
+  // Shikoyat: sabab tanlanadi, egasiga botda boradi
+  A.report = function (kind, id) {
+    var T = window.UstaI18n ? window.UstaI18n.t : function (x) { return x; };
+    var reasons = ['Soxta yoki yolg‘on', 'Yomon xizmat', 'Haqorat yoki spam', 'Boshqa'];
+    function say(m) { if (tg.showAlert) tg.showAlert(T(m)); else alert(T(m)); }
+    function send(reason) {
+      A.post('/report', { kind: kind, id: id, reason: reason }).then(function (r) {
+        if (r.body && r.body.ok) say('Rahmat! Shikoyatingiz yuborildi.');
+        else if (r.status === 429) say('Bir necha soniyadan keyin qayta urinib ko‘ring.');
+        else say('Yuborib bo‘lmadi. Keyinroq urinib ko‘ring.');
+      }).catch(function () { say('Yuborib bo‘lmadi. Keyinroq urinib ko‘ring.'); });
+    }
+    if (tg.showPopup) {
+      var btns = reasons.map(function (r, i) { return { id: String(i), type: 'default', text: T(r) }; });
+      btns.push({ id: 'x', type: 'cancel' });
+      tg.showPopup({ title: T('Shikoyat'), message: T('Nima bo‘ldi?'), buttons: btns }, function (id) {
+        if (id && id !== 'x' && reasons[Number(id)]) send(reasons[Number(id)]);
+      });
+    } else send(reasons[3]);
+  };
+
   // Umumiy POST. Natija: { status, body }
   A.post = function (path, body) {
     body.initData = tg.initData;
