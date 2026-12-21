@@ -54,7 +54,7 @@
       '<h1>Usta toping</h1>' +
       '<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>' +
       '<input type="text" id="q" aria-label="Usta yoki xizmat qidirish" placeholder="Usta yoki xizmat nomi"></label>' +
-      '<div class="chips">' + D.categories.map(function (c) {
+      '<div class="chips wrap">' + D.categories.map(function (c) {
         return '<button type="button" class="chip" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
       }).join('') + '</div>' +
       '<h2>Mos ustalar</h2><div id="mlist" style="display:flex;flex-direction:column;gap:12px"></div>';

@@ -104,6 +104,21 @@
     "Yuborib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.": "Не удалось отправить. Проверьте интернет и повторите.",
     "Ariza shu qurilmada saqlandi. Ko'rib chiqishga yuborish tez orada qo'shiladi.": "Заявка сохранена на этом устройстве. Отправка на рассмотрение скоро появится."
   };
+
+  Object.assign(RU, {
+    "Ismingiz nima?": "Как вас зовут?", "Mijozlar sizni shu ism bilan ko'radi.": "Клиенты увидят вас под этим именем.",
+    "Ismingizni yozing": "Напишите имя", "Davom etish": "Продолжить", "Bittasini bosing.": "Нажмите на один вариант.",
+    "Qanday ish qilasiz?": "Какую работу вы делаете?", "Qaysi shaharda ishlaysiz?": "В каком городе вы работаете?",
+    "Telefon raqamingiz": "Ваш номер телефона", "Mijozlar sizga shu raqamga qo'ng'iroq qiladi.": "Клиенты будут звонить вам на этот номер.",
+    "Raqamimni Telegramdan olish": "Взять мой номер из Telegram", "yoki raqamni o'zingiz yozing": "или впишите номер сами",
+    "Raqamni to'liq yozing": "Впишите номер полностью",
+    "Necha yildan beri ishlaysiz?": "Сколько лет вы работаете?", "1 yildan kam": "Меньше 1 года", "1–3 yil": "1–3 года",
+    "3–5 yil": "3–5 лет", "5–10 yil": "5–10 лет", "10 yildan ko'p": "Больше 10 лет",
+    "Tekshirib ko'ring": "Проверьте", "Hammasi to'g'rimi? Kerak bo'lsa o'zgartiring.": "Всё верно? При необходимости измените.",
+    "O'zgartirish": "Изменить", "Ism": "Имя", "Kasb": "Профессия", "Telefon": "Телефон", "Tajriba": "Опыт",
+    "Ariza yuborildi!": "Заявка отправлена!", "Tez orada siz bilan Telegram yoki telefon orqali bog'lanamiz.": "Скоро свяжемся с вами в Telegram или по телефону.",
+    "Bosh sahifaga": "На главную", "Siz ustamisiz? Ro'yxatdan o'ting": "Вы мастер? Зарегистрируйтесь"
+  });
   var DICT = {};
   Object.keys(RU).forEach(function (k) { DICT[norm(k)] = RU[k]; });
 

@@ -34,6 +34,7 @@
         '</div>' +
         '<div class="cta"><button type="button" class="btn main" data-go="/ustalar">Usta topish</button>' +
         '<button type="button" class="btn btn-outline second" data-go="/smeta">Narxni hisoblash</button></div>' +
+        '<div class="regline"><button type="button" class="linkbtn" data-go="/royxat">Siz ustamisiz? Ro‘yxatdan o‘ting</button></div>' +
         '<div class="trust">' + D.homeTrust.map(function (t) {
           return '<div><i aria-hidden="true">' + ICON(t.d) + '</i><span>' + esc(t.label) + '</span></div>';
         }).join('') + '</div>' +

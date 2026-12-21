@@ -245,3 +245,31 @@ h2{margin:0;font-size:14px;font-weight:600;color:var(--text2)}
 .lsw.light{background:#fff;border:1px solid var(--input-border)}
 .lsw.light button{color:var(--text2)}
 .lsw.light button.on{background:var(--primary);color:#fff}
+
+/* ---- Qadamma-qadam ro'yxatdan o'tish (katta tugmalar) ---- */
+.topbar em{margin-left:auto;margin-right:8px;font-style:normal;font-size:13px;font-weight:600;color:var(--text2)}
+.wz{gap:16px}
+.wz>*{flex-shrink:0}
+.prog{display:flex;gap:6px}
+.prog i{flex:1;height:6px;border-radius:3px;background:var(--border)}
+.prog i.on{background:var(--primary)}
+.q{margin:4px 0 0;font-size:26px;line-height:32px;font-weight:700;color:var(--text)}
+.hint.big{margin:-8px 0 0;font-size:16px;line-height:22px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{min-height:60px;padding:8px 10px;border-radius:14px;border:1.5px solid var(--input-border);background:#fff;font-size:17px;font-weight:600;color:var(--text);font-family:inherit}
+.opt.on{border-color:var(--primary);background:var(--tint);color:var(--primary-dark)}
+.field input.bigin{height:60px;font-size:20px;border-width:1.5px}
+.btn.big{height:56px;font-size:17px;border-radius:14px}
+.rv{display:flex;flex-direction:column;padding:4px 14px}
+.rvrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border)}
+.rvrow:last-child{border-bottom:0}
+.rvrow small{display:block;font-size:13px;color:var(--text2)}
+.rvrow b{font-size:17px;font-weight:600;word-break:break-word}
+.linkbtn{min-height:44px;padding:0 4px;border:0;background:none;color:var(--primary-dark);font-size:15px;font-weight:600;font-family:inherit}
+.okscreen{align-items:center;justify-content:center;text-align:center}
+.bigok{width:88px;height:88px;border-radius:50%;background:var(--tint);color:var(--primary);display:flex;align-items:center;justify-content:center}
+.bigok svg{width:44px;height:44px}
+/* Ustalar: kasblar yashirin aylanmasdan, hammasi ko'rinib turadi */
+.chips.wrap{flex-wrap:wrap;overflow:visible;margin-right:0;padding-right:0}
+.chips.wrap .chip{height:48px;font-size:15px}
+.regline{display:flex;justify-content:center}
