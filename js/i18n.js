@@ -171,7 +171,7 @@
     "Eshik va deraza": "Двери и окна", "Parket va laminat": "Паркет и ламинат", "Payvandchi": "Сварщик", "G'ishtchi": "Каменщик",
     "Tom yopish": "Кровля", "Konditsioner": "Кондиционеры", "Isitish va gaz": "Отопление и газ", "Oboy yopishtirish": "Поклейка обоев",
     "Maishiy texnika": "Бытовая техника", "Qulf ustasi": "Мастер по замкам", "Tozalash": "Уборка",
-    "Kvartira ta‘miri (podklyuch)": "Ремонт квартиры под ключ", "Yordamchi usta": "Помощник мастера", "Uy yumushlariga yordam": "Помощь по дому (уборка и др.)", "Kunlik ishchi": "Разнорабочий (на день)"
+    "Kvartira ta‘miri (podklyuch)": "Ремонт квартиры под ключ", "Yordamchi usta": "Помощник мастера", "Uy yumushlariga yordam": "Помощь по дому (уборка и др.)", "Kunlik ishchi": "Разнорабочий (на день)", "Do‘kon xizmatlari": "Услуги для магазинов (ремонт и оснащение)"
   });
   Object.assign(RU, {
     "Yuklanmoqda...": "Загрузка...", "Ustalarni yuklab bo'lmadi. Internetni tekshiring.": "Не удалось загрузить мастеров. Проверьте интернет.",
