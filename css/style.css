@@ -332,3 +332,4 @@ textarea.bigin{width:100%;font-family:inherit;font-size:16px;border:1px solid va
 .sitems{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .sitems li{display:flex;justify-content:space-between;gap:10px;font-size:14px}
 .sitems b{color:var(--primary-dark);white-space:nowrap}
+.hero .bar .blogo{position:static;width:26px;height:26px;border-radius:7px;margin-right:6px;display:block;flex:none}

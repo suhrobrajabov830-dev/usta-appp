@@ -21,7 +21,7 @@
     var dots = stages.map(function () { return '<span class="dot" aria-hidden="true"></span>'; }).join('');
     el.innerHTML =
       '<div class="hero">' + imgs + '<div class="shade" aria-hidden="true"></div>' +
-        '<div class="bar"><div class="capsule brand"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8 M5 10v10h14V10 M10 20v-6h4v6"></path></svg></i>Usta</div>' +
+        '<div class="bar"><div class="capsule brand"><img class="blogo" src="img/logo.png?v=18" alt="">Top Usta</div>' +
         '<div style="display:flex;gap:8px;align-items:center">' + window.UstaI18n.switcher('dark') + '<button type="button" class="capsule loc2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5C27A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg><span class="regtxt">' + esc(window.UstaRegion.label()) + '</span></button></div></div>' +
       '</div>' +
       '<div class="sheet">' +
