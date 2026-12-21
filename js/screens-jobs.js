@@ -49,7 +49,7 @@
       if (J.state === 'fail') { box.innerHTML = '<p class="empty">E‘lonlarni yuklab bo‘lmadi. Internetni tekshiring.</p><button type="button" class="btn big" id="retry">Qayta urinish</button>'; return; }
       if (J.state !== 'ok') { box.innerHTML = '<p class="empty">Yuklanmoqda...</p>'; return; }
       var reg = window.UstaRegion.get();
-      var list = J.list.filter(function (j) { return !reg || j.region === reg; });
+      var list = J.list.filter(function (j) { return (!reg || j.region === reg) && (!window.UstaRegion.city() || j.city === window.UstaRegion.city()); });
       box.innerHTML = list.length ? list.map(jobCard).join('') : '<p class="empty">Hozircha e‘lonlar yo‘q</p>';
     }
 

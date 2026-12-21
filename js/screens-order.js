@@ -19,7 +19,7 @@
     window.UstaOrderDraft = null;
     try { draft = JSON.parse(localStorage.getItem('usta_royxat_qoralama')); } catch (e) {}
     var d = { trade: pre.trade || '', text: pre.text || '', pics: [], when: '',
-              phone: (mine && mine.phone) || (draft && draft.phone) || '', region: window.UstaRegion.get() || 'Xorazm', city: '' };
+              phone: (mine && mine.phone) || (draft && draft.phone) || '', region: window.UstaRegion.get() || 'Xorazm', city: window.UstaRegion.city() || '' };
     var canContact = !!(tg && tg.requestContact && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9'));
     var trades = D.categories.filter(function (c) { return c !== 'Hammasi'; });
     var step = 0;

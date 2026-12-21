@@ -16,7 +16,7 @@
     var stages = D.homeStages;
     var imgs = '';
     for (var i = 1; i <= 7; i++) {
-      imgs += '<img src="img/home-' + i + '.jpg" alt="" class="' + (i === 7 ? 'last' : '') + '" style="opacity:' + (i === 1 ? 1 : 0) + '">';
+      imgs += '<img src="img/home-' + i + '.jpg?v=15" alt="" class="' + (i === 7 ? 'last' : '') + '" style="opacity:' + (i === 1 ? 1 : 0) + '">';
     }
     var dots = stages.map(function () { return '<span class="dot" aria-hidden="true"></span>'; }).join('');
     el.innerHTML =

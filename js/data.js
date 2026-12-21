@@ -2,7 +2,7 @@
 // Haqiqiy ma'lumot kelganda faqat shu fayl almashtiriladi.
 window.USTA_DATA = {
   // Bosh sahifa: ta'mir bosqichlari (rasmlar img/home-1..7.jpg, 8-holat oxirgi rasm ustida)
-  // Diqqat: home-7.jpg namunaviy rasm, keyin xonaning tayyor rasmi bilan almashtiriladi.
+  // Diqqat: home-7.jpg endi home-6 bilan bir xil (oddiy zamonaviy ta’mir), keyin xonaning tayyor rasmi bilan almashtiriladi.
   homeStages: [
     { title: 'Beton holat', who: 'Boshlanish: bo‘sh korobka' },
     { title: 'Suvoq', who: 'Suvoqchi ishlaydi' },

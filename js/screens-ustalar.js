@@ -14,13 +14,18 @@
   // ---- Ustalar ekrani ----
   var RKEY = 'usta_region'; // tanlangan viloyat shu qurilmada eslab qolinadi
   var TOP_CATS = 10;         // kasblardan nechtasi doim ko'rinadi, qolganlari "Yana" ortida
-  var state = { cat: 'Hammasi', q: '', more: false, region: '' };
-  try { state.region = localStorage.getItem(RKEY) || ''; } catch (e) {}
+  var CKEY = 'usta_city';   // tanlangan tuman/shahar ('' = hammasi)
+  var state = { cat: 'Hammasi', q: '', more: false, region: 'Xorazm', city: '' };
+  try {
+    var sr = localStorage.getItem(RKEY);
+    if (sr !== null) { state.region = sr; state.city = localStorage.getItem(CKEY) || ''; } // birinchi marta: Xorazm
+  } catch (e) {}
 
   // Viloyat tanlash (Bosh sahifa va Ustalar ekrani uchun umumiy)
   window.UstaRegion = {
     get: function () { return state.region; },
-    label: function () { return state.region || 'O‘zbekiston'; },
+    city: function () { return state.city; },
+    label: function () { return state.city || state.region || 'O‘zbekiston'; },
     pick: function (host, done) {
       var names = window.UstaPlaces.regions();
       var box = document.createElement('div');
@@ -33,12 +38,27 @@
       host.appendChild(box);
       box.addEventListener('click', function (e) {
         var b = e.target.closest('.ropt');
-        if (b) {
-          state.region = b.getAttribute('data-r');
-          try { localStorage.setItem(RKEY, state.region); } catch (x) {}
+        var c = e.target.closest('.copt');
+        if (c) {
+          state.city = c.getAttribute('data-c');
+          try { localStorage.setItem(CKEY, state.city); } catch (x) {}
           if (done) done();
+          return box.remove();
         }
-        if (b || e.target === box) box.remove();
+        if (b) {
+          var nr = b.getAttribute('data-r');
+          state.region = nr; state.city = '';
+          try { localStorage.setItem(RKEY, state.region); localStorage.setItem(CKEY, ''); } catch (x) {}
+          if (!nr) { if (done) done(); return box.remove(); }
+          // 2-qadam: tuman yoki shahar
+          var sheet = box.querySelector('.rsheet');
+          sheet.innerHTML = '<div class="rtitle">Tuman yoki shahar</div>' +
+            ['Barcha tumanlar'].concat(window.UstaPlaces.list(nr).filter(function (x) { return x !== 'Boshqa'; })).map(function (n, i) {
+              return '<button type="button" class="ropt copt" data-c="' + esc(i ? n : '') + '">' + esc(n) + '</button>';
+            }).join('');
+          return;
+        }
+        if (e.target === box) { if (done) done(); box.remove(); }
       });
     }
   };
@@ -62,7 +82,7 @@
     var q = state.q.trim().toLowerCase();
     return D.masters.filter(function (m) {
       var okCat = state.cat === 'Hammasi' || m.trades.indexOf(state.cat) !== -1;
-      var okReg = !state.region || m.region === state.region;
+      var okReg = (!state.region || m.region === state.region) && (!state.city || m.city === state.city);
       var okQ = !q || (m.name + ' ' + m.jobLabel + ' ' + m.city + ' ' + m.region).toLowerCase().indexOf(q) !== -1;
       return okCat && okQ && okReg;
     });
