@@ -106,6 +106,7 @@
   };
 
   Object.assign(RU, {
+    'Material olish uchun do‘konlar': 'Магазины для покупки материалов', 'Narxlar taxminiy. Aniq narxni do‘kondan so‘rang.': 'Цены примерные. Точную цену уточняйте в магазине.',
     'Tuman yoki shahar': 'Район или город', 'Barcha tumanlar': 'Все районы',
     'Usta chaqirish': 'Вызвать мастера', 'Qaysi usta kerak?': 'Какой мастер нужен?', 'Nima bo‘ldi?': 'Что случилось?',
     'Muammoni qisqa yozing. Rasm ustaga tushunishga yordam beradi.': 'Коротко опишите проблему. Фото поможет мастеру понять.',

@@ -21,6 +21,7 @@
         '<small id="calc"></small><small>Material narxi kirmaydi</small></section>' +
       '<div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4 M12 8h.01"></path></svg>' +
       '<span>Bu taxminiy hisob. O‘rtacha narx ustalar kiritgan ma’lumotdan olinadi, aniq narxni usta o‘lchab aytadi.</span></div>' +
+      '<section class="sec" id="stores" hidden></section>' +
       '<div class="btns"><button type="button" class="btn" id="send">Ustaga yuborish</button>' +
       '<button type="button" class="btn btn-outline" id="pdf">PDF qilib saqlash</button></div>';
 
@@ -55,6 +56,22 @@
       window.UstaApp.go('/chaqirish');
     });
     el.querySelector('#pdf').addEventListener('click', function () { window.print(); });
+    // Hamkor do'konlar: ro'yxat bo'sh bo'lsa blok ko'rinmaydi
+    var sbox = el.querySelector('#stores');
+    function drawStores() {
+      var reg = window.UstaRegion.get(), S = window.UstaAPI.stores;
+      var list = S.list.filter(function (x) { return !reg || !x.region || x.region === reg; });
+      if (!list.length) { sbox.hidden = true; return; }
+      sbox.hidden = false;
+      sbox.innerHTML = '<h2>Material olish uchun do‘konlar</h2><div style="display:flex;flex-direction:column;gap:10px">' + list.map(function (x) {
+        var items = x.items.slice(0, 4).map(function (i) { return '<li><span data-no-i18n="1">' + esc(i.name) + '</span><b data-no-i18n="1">' + esc(i.price) + '</b></li>'; }).join('');
+        return '<article class="card scard"><b data-no-i18n="1">' + esc(x.name) + '</b><span class="jsub" data-no-i18n="1">' + esc([x.city, x.address].filter(Boolean).join(', ')) + '</span>' +
+          (items ? '<ul class="sitems">' + items + '</ul>' : '') +
+          (x.phone ? '<button type="button" class="btn btn-outline" data-call="' + esc(x.phone) + '" style="height:46px">Qo‘ng‘iroq qilish</button>' : '') + '</article>';
+      }).join('') + '</div><p class="hint">Narxlar taxminiy. Aniq narxni do‘kondan so‘rang.</p>';
+    }
+    sbox.addEventListener('click', function (e) { var c = e.target.closest('[data-call]'); if (c) location.href = 'tel:' + c.getAttribute('data-call'); });
+    window.UstaAPI.loadStores(function () { if (document.contains(sbox)) drawStores(); });
     paint();
   }
 

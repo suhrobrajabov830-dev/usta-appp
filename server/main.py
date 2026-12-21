@@ -249,6 +249,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.get_photo(path, "order")
         if path == "/projects":
             return self.get_projects()
+        if path == "/stores":
+            return self.get_stores()
         if path == "/masters":
             if not sb_on():
                 return self._send(503, {"ok": False, "error": "baza"})
@@ -489,6 +491,23 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(502, {"ok": False, "error": "baza"})
         _last_review[user["id"]] = now
         self._send(200, {"ok": True})
+
+    # ---- Hamkor qurilish do'konlari (egasi Supabase'da qo'shadi) ----
+    def get_stores(self):
+        if not sb_on():
+            return self._send(503, {"ok": False, "error": "baza"})
+        user = check_init_data(self.headers.get("X-Init-Data"))
+        if not user or "id" not in user:
+            return self._send(401, {"ok": False, "error": "auth"})
+        try:
+            rows = sb("GET", "stores?select=*&order=sort.asc,name.asc&limit=100") or []
+        except Exception as exc:
+            print("stores xato:", exc, flush=True)
+            return self._send(502, {"ok": False, "error": "baza"})
+        out = [{"id": r["id"], "name": r["name"], "region": r.get("region", ""), "city": r.get("city", ""),
+                "address": r.get("address", ""), "phone": r.get("phone", ""), "telegram": r.get("telegram", ""),
+                "items": r.get("items") if isinstance(r.get("items"), list) else []} for r in rows]
+        self._send(200, {"ok": True, "stores": out})
 
     # ---- Loyihalar (uy loyihalari, chizmalar, dizayn) ----
     def get_projects(self):

@@ -120,6 +120,20 @@
       .then(done);
   };
 
+  // Hamkor do'konlar (Smeta ekrani)
+  A.stores = { list: [], state: 'idle', t: 0 };
+  A.loadStores = function (done) {
+    var S = A.stores;
+    if (!A.on) return done();
+    if (S.state === 'ok' && Date.now() - S.t < 60000) return done();
+    S.state = 'loading';
+    fetch(cfg.apiUrl + '/stores', { headers: { 'X-Init-Data': tg.initData } })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.ok) { S.list = j.stores; S.state = 'ok'; S.t = Date.now(); } else S.state = 'fail'; })
+      .catch(function () { S.state = 'fail'; })
+      .then(done);
+  };
+
   // Loyihalar (uy loyihalari, chizmalar, dizayn)
   A.projects = { list: [], state: 'idle', t: 0 };
   A.loadProjects = function (done, force) {
