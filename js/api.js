@@ -120,6 +120,28 @@
       .then(done);
   };
 
+  // Loyihalar (uy loyihalari, chizmalar, dizayn)
+  A.projects = { list: [], state: 'idle', t: 0 };
+  A.loadProjects = function (done, force) {
+    var P = A.projects;
+    if (!A.on) return done();
+    if (P.state === 'ok' && !force && Date.now() - P.t < 15000) return done();
+    P.state = 'loading';
+    fetch(cfg.apiUrl + '/projects', { headers: { 'X-Init-Data': tg.initData } })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.ok) {
+          P.list = j.projects.map(function (x) {
+            x.urls = x.photos.map(function (ph) { return cfg.apiUrl + '/pphoto/' + x.id + '/' + ph.idx + '?v=' + ph.v; });
+            return x;
+          });
+          P.state = 'ok'; P.t = Date.now();
+        } else P.state = 'fail';
+      })
+      .catch(function () { P.state = 'fail'; })
+      .then(done);
+  };
+
   window.UstaAPI = A;
   A.ensure(function () {}); // ilova ochilishi bilan serverni uyg'otamiz va ro'yxatni oldindan olamiz
 })();

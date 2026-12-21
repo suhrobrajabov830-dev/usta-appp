@@ -37,7 +37,7 @@
       '<div style="display:flex;justify-content:space-between;align-items:center"><button type="button" class="loc">' + PIN +
       '<span class="regtxt">' + esc(window.UstaRegion.label()) + '</span><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>' +
       window.UstaI18n.switcher('light') + '</div>' +
-      '<div class="seg"><button type="button" data-go="/ustalar">Ustalar</button><button type="button" class="on">Ishchi kerak</button></div>' +
+      '<div class="seg"><button type="button" data-go="/ustalar">Ustalar</button><button type="button" class="on">Ishchi kerak</button><button type="button" data-go="/loyihalar">Loyihalar</button></div>' +
       '<h1>Ishchi kerak</h1>' +
       '<button type="button" class="btn big" data-go="/elon" style="flex:none">+ E‘lon berish</button>' +
       '<div id="jlist" style="display:flex;flex-direction:column;gap:12px"></div>';

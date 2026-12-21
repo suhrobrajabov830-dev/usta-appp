@@ -106,6 +106,19 @@
   };
 
   Object.assign(RU, {
+    'Loyihalar': 'Проекты', 'Loyiha': 'Проект', 'Loyiha qo‘shish': 'Добавить проект', '+ Loyiha qo‘shish': '+ Добавить проект',
+    'Uy loyihalari, chizmalar va dizayn. Yoqqanini tanlab, muallifga yozing.': 'Проекты домов, чертежи и дизайн. Выберите понравившийся и напишите автору.',
+    'Hozircha loyihalar yo‘q. Birinchi bo‘lib qo‘shing!': 'Пока проектов нет. Добавьте первым!',
+    'Loyihalar faqat Telegram ichida ko‘rinadi.': 'Проекты видны только внутри Telegram.',
+    'Yuklab bo‘lmadi. Internetni tekshiring.': 'Не удалось загрузить. Проверьте интернет.',
+    'Rasm yo‘q': 'Нет фото', 'Narx kelishiladi': 'Цена договорная', 'Muallif:': 'Автор:', 'Loyihani o‘chirish': 'Удалить проект',
+    'Faqat o‘zingiz yaratgan loyiha rasmlari. 6 tagacha.': 'Только фото ваших проектов. До 6 штук.',
+    'Nomi': 'Название', 'Narxi': 'Цена', 'Tavsif': 'Описание', 'Telefon': 'Телефон', 'E‘lon qilish': 'Опубликовать',
+    'Masalan: 2 xonali uy dizayni': 'Например: дизайн 2-комнатной квартиры', 'Masalan: 500 000 so‘m': 'Например: 500 000 сум',
+    'Nima kiradi? Maydon, uslub, qancha muddatda tayyor bo‘ladi': 'Что входит? Площадь, стиль, срок готовности',
+    'Loyiha nomini yozing.': 'Напишите название проекта.', 'Telefon raqamni to‘liq yozing.': 'Введите номер телефона полностью.',
+    'Sizda 10 ta loyiha bor. Avval eskisini o‘chiring.': 'У вас уже 10 проектов. Сначала удалите старый.',
+    'Yuborib bo‘lmadi. Internetni tekshiring.': 'Не удалось отправить. Проверьте интернет.',
     'Shikoyat qilish': 'Пожаловаться', 'Shikoyat': 'Жалоба', 'Nima bo‘ldi?': 'Что случилось?',
     'Soxta yoki yolg‘on': 'Ложь или обман', 'Yomon xizmat': 'Плохая работа', 'Haqorat yoki spam': 'Оскорбления или спам', 'Boshqa': 'Другое',
     'Rahmat! Shikoyatingiz yuborildi.': 'Спасибо! Жалоба отправлена.', 'Yuborib bo‘lmadi. Keyinroq urinib ko‘ring.': 'Не удалось отправить. Попробуйте позже.',

@@ -55,6 +55,7 @@ RATE_SECONDS = 60
 REVIEW_RATE_SECONDS = 10
 _last_apply = {}   # user_id -> oxirgi ariza vaqti
 _last_report = {}
+_last_project = {}
 _last_review = {}  # user_id -> oxirgi baho vaqti
 _last_job = {}     # user_id -> oxirgi e'lon vaqti
 _cache = {"t": 0, "rows": None}
@@ -240,6 +241,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.get_photo(path)
         if path == "/jobs":
             return self.get_jobs()
+        if path.startswith("/pphoto/"):
+            return self.get_photo(path, True)
+        if path == "/projects":
+            return self.get_projects()
         if path == "/masters":
             if not sb_on():
                 return self._send(503, {"ok": False, "error": "baza"})
@@ -261,9 +266,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?")[0]
-        if path not in ("/apply", "/review", "/tg", "/profile", "/photo", "/job", "/job/delete", "/report"):
+        if path not in ("/apply", "/review", "/tg", "/profile", "/photo", "/job", "/job/delete", "/report", "/project", "/project/photo", "/project/delete"):
             return self._send(404, {"ok": False})
-        data = self._json(MAX_PHOTO_BODY if path == "/photo" else MAX_BODY)
+        data = self._json(MAX_PHOTO_BODY if path in ("/photo", "/project/photo") else MAX_BODY)
         if data is None:
             return
         if path == "/tg":
@@ -273,12 +278,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(401, {"ok": False, "error": "auth"})
         if path == "/apply":
             return self.on_apply(user, data)
-        if path in ("/profile", "/photo", "/job", "/job/delete"):
+        if path in ("/profile", "/photo", "/job", "/job/delete", "/project", "/project/photo", "/project/delete"):
             if not sb_on():
                 return self._send(503, {"ok": False, "error": "baza"})
             try:
                 return {"/profile": self.on_profile, "/photo": self.on_photo, "/job": self.on_job,
-                        "/job/delete": self.on_job_delete}[path](user, data)
+                        "/job/delete": self.on_job_delete, "/project": self.on_project,
+                        "/project/photo": self.on_project_photo, "/project/delete": self.on_project_delete}[path](user, data)
             except Exception as exc:
                 print("xato", path, exc, flush=True)
                 return self._send(502, {"ok": False, "error": "baza"})
@@ -330,12 +336,15 @@ class Handler(BaseHTTPRequestHandler):
         drop_cache()
         self._send(200, {"ok": True})
 
-    def get_photo(self, path):
+    def get_photo(self, path, project=False):
         parts = path.split("/")  # ["", "photo", id, idx]
         if len(parts) != 4 or not UUID_RE.match(parts[2]) or not parts[3].isdigit() or not sb_on():
             return self._send(404, {"ok": False})
         try:
-            rows = sb("GET", "photos?master_id=eq.%s&idx=eq.%d&select=data" % (parts[2], int(parts[3])))
+            if project:
+                rows = sb("GET", "project_photos?project_id=eq.%s&idx=eq.%d&select=data" % (parts[2], int(parts[3])))
+            else:
+                rows = sb("GET", "photos?master_id=eq.%s&idx=eq.%d&select=data" % (parts[2], int(parts[3])))
         except Exception as exc:
             print("photo xato:", exc, flush=True)
             return self._send(502, {"ok": False})
@@ -473,12 +482,80 @@ class Handler(BaseHTTPRequestHandler):
         _last_review[user["id"]] = now
         self._send(200, {"ok": True})
 
+    # ---- Loyihalar (uy loyihalari, chizmalar, dizayn) ----
+    def get_projects(self):
+        if not sb_on():
+            return self._send(503, {"ok": False, "error": "baza"})
+        user = check_init_data(self.headers.get("X-Init-Data"))
+        if not user or "id" not in user:
+            return self._send(401, {"ok": False, "error": "auth"})
+        try:
+            rows = sb("GET", "projects?select=*&order=created_at.desc&limit=100") or []
+            photos = sb("GET", "project_photos?select=project_id,idx,ts&order=idx.asc") or []
+        except Exception as exc:
+            print("projects xato:", exc, flush=True)
+            return self._send(502, {"ok": False, "error": "baza"})
+        ph = {}
+        for x in photos:
+            ph.setdefault(x["project_id"], []).append({"idx": x["idx"], "v": re.sub(r"\D", "", str(x.get("ts", "")))[:14]})
+        out = [{"id": r["id"], "title": r["title"], "price": r["price"], "descr": r["descr"], "phone": r["phone"],
+                "telegram": r["telegram"], "author": r["author"], "photos": ph.get(r["id"], []),
+                "mine": r["tg_id"] == user["id"]} for r in rows]
+        self._send(200, {"ok": True, "projects": out})
+
+    def on_project(self, user, data):
+        p = data.get("project")
+        if not isinstance(p, dict) or not clean(p.get("title"), 60) or not clean(p.get("phone"), 30):
+            return self._send(400, {"ok": False, "error": "forma"})
+        now = time.time()
+        if now - _last_project.get(user["id"], 0) < 20:
+            return self._send(429, {"ok": False, "error": "tez-tez"})
+        mine = sb("GET", "projects?tg_id=eq.%d&select=id" % user["id"]) or []
+        if len(mine) >= 10:
+            return self._send(409, {"ok": False, "error": "kop"})
+        uname = user.get("username")
+        row = sb("POST", "projects", {"tg_id": user["id"], "author": clean(user.get("first_name"), 30),
+                                      "title": clean(p.get("title"), 60), "price": clean(p.get("price"), 30),
+                                      "descr": clean(p.get("descr"), 400), "phone": clean(p.get("phone"), 30),
+                                      "telegram": ("@" + uname) if uname else ""}, "return=representation")
+        _last_project[user["id"]] = now
+        self._send(200, {"ok": True, "id": row[0]["id"] if row else None})
+
+    def on_project_photo(self, user, data):
+        pid = str(data.get("id") or "")
+        idx = data.get("idx")
+        img = data.get("data")
+        if not UUID_RE.match(pid) or not isinstance(idx, int) or isinstance(idx, bool) or not 0 <= idx <= 5:
+            return self._send(400, {"ok": False, "error": "forma"})
+        if not sb("GET", "projects?id=eq.%s&tg_id=eq.%d&select=id" % (pid, user["id"])):
+            return self._send(404, {"ok": False, "error": "yoq"})
+        prefix = "data:image/jpeg;base64,"
+        if not isinstance(img, str) or not img.startswith(prefix) or len(img) > MAX_PHOTO_DATA:
+            return self._send(400, {"ok": False, "error": "rasm"})
+        try:
+            raw = base64.b64decode(img[len(prefix):], validate=True)
+        except ValueError:
+            return self._send(400, {"ok": False, "error": "rasm"})
+        if raw[:3] != b"\xff\xd8\xff":
+            return self._send(400, {"ok": False, "error": "rasm"})
+        sb("POST", "project_photos?on_conflict=project_id,idx", {"project_id": pid, "idx": idx, "data": img[len(prefix):],
+                                                               "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())},
+           "resolution=merge-duplicates,return=minimal")
+        self._send(200, {"ok": True})
+
+    def on_project_delete(self, user, data):
+        pid = str(data.get("id") or "")
+        if not UUID_RE.match(pid):
+            return self._send(400, {"ok": False, "error": "forma"})
+        sb("DELETE", "projects?id=eq.%s&tg_id=eq.%d" % (pid, user["id"]))
+        self._send(200, {"ok": True})
+
     # ---- Shikoyat: egasiga botda xabar ----
     def on_report(self, user, data):
         kind = data.get("kind")
         rid = str(data.get("id") or "")
         reason = clean(data.get("reason"), 40)
-        if kind not in ("master", "job") or not re.match(r"^[0-9a-zA-Z-]{1,40}$", rid) or not reason:
+        if kind not in ("master", "job", "project") or not re.match(r"^[0-9a-zA-Z-]{1,40}$", rid) or not reason:
             return self._send(400, {"ok": False, "error": "forma"})
         if not (BOT_TOKEN and ADMIN_CHAT_ID):
             return self._send(503, {"ok": False, "error": "bot"})
@@ -492,6 +569,9 @@ class Handler(BaseHTTPRequestHandler):
                 what = "Usta: %s, %s, %s, %s (tg id %s)" % (r[0]["name"], r[0]["trade"], r[0]["city"], r[0]["phone"], r[0]["tg_id"]) if r else ""
                 if r:
                     markup = {"inline_keyboard": [[{"text": "❌ Ustani rad etish", "callback_data": "r:%s" % r[0]["tg_id"]}]]} if r[0]["status"] != "rejected" else None
+            elif kind == "project":
+                r = sb("GET", "projects?id=eq.%s&select=title,price,phone,tg_id" % rid) if UUID_RE.match(rid) else []
+                what = "Loyiha: %s, %s, %s (tg id %s)" % (r[0]["title"], r[0]["price"], r[0]["phone"], r[0]["tg_id"]) if r else ""
             else:
                 r = sb("GET", "jobs?id=eq.%s&select=trade,qty,city,phone,tg_id,note" % rid)
                 what = "E'lon: %s x%s, %s, %s, \"%s\" (tg id %s)" % (r[0]["trade"], r[0]["qty"], r[0]["city"], r[0]["phone"], r[0]["note"] or "", r[0]["tg_id"]) if r else ""

@@ -126,6 +126,7 @@
     });
   }
 
+  window.UstaCompress = compress;
   window.UstaScreens = window.UstaScreens || {};
   window.UstaScreens.edit = render;
 })();
