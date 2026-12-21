@@ -44,6 +44,7 @@ ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "https://suhrobrajabov830-dev.
 TG_API = os.environ.get("TELEGRAM_API_BASE", "https://api.telegram.org")  # sinov uchun almashtiriladi
 SB_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SB_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "")
+APP_URL = os.environ.get("APP_URL", "https://suhrobrajabov830-dev.github.io/usta-appp/")
 PUBLIC_URL = (os.environ.get("RENDER_EXTERNAL_URL") or os.environ.get("PUBLIC_URL") or "").rstrip("/")
 MAX_BODY = 8 * 1024
 MAX_PHOTO_BODY = 420 * 1024  # siqilgan rasm (base64) uchun
@@ -163,7 +164,7 @@ def set_webhook():
     for _ in range(3):
         try:
             tg_call("setWebhook", {"url": PUBLIC_URL + "/tg", "secret_token": webhook_secret(),
-                                   "allowed_updates": ["callback_query"]})
+                                   "allowed_updates": ["callback_query", "message"]})
             print("webhook o'rnatildi", flush=True)
             return
         except Exception as exc:
@@ -663,6 +664,23 @@ class Handler(BaseHTTPRequestHandler):
             res = send(chat, text, markup)
         return ((res or {}).get("result") or {}).get("message_id")
 
+    def on_bot_message(self, msg):
+        """Botga /start yozgan odamga ilovani ochish tugmasi bilan salom."""
+        chat = msg.get("chat") or {}
+        text = str(msg.get("text") or "")
+        if chat.get("type") != "private" or not text.startswith("/start"):
+            return
+        is_usta = text.strip().endswith("usta")
+        hello = ("Assalomu alaykum! Bu uy ta‘miri ustalari va mijozlarni bog‘laydigan bepul ilova.\n\n"
+                 + ("Usta bo‘lsangiz: ilovani oching, pastda «Profil» bo‘limiga kiring va «Siz ustamisiz? Ro‘yxatdan o‘ting» tugmasini bosing. Bu 1 daqiqa vaqt oladi, bepul va foizsiz.\n"
+                    if is_usta else
+                    "Usta kerakmi? Ilovani oching va «Usta chaqirish» tugmasini bosing.\nUstamisiz? «Profil» bo‘limida bepul ro‘yxatdan o‘ting.\n"))
+        markup = {"inline_keyboard": [[{"text": "Ilovani ochish", "web_app": {"url": APP_URL}}]]}
+        try:
+            send(chat["id"], hello, markup)
+        except Exception as exc:
+            print("start javobi xato:", exc, flush=True)
+
     def accept_order(self, cq, oid):
         uid = (cq.get("from") or {}).get("id")
         m = sb("GET", "masters?tg_id=eq.%s&status=neq.rejected&select=name,phone,telegram,trade" % uid) if uid else []
@@ -743,6 +761,9 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, {"ok": True})  # Telegram ga darrov javob beramiz
         cq = update.get("callback_query") if isinstance(update, dict) else None
         if not cq:
+            msg = update.get("message") if isinstance(update, dict) else None
+            if isinstance(msg, dict):
+                self.on_bot_message(msg)
             return
         try:
             if str(cq.get("data") or "").startswith("o:") and sb_on():
