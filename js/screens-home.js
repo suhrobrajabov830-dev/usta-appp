@@ -32,8 +32,9 @@
           '<div class="st-track"><div class="rail" aria-hidden="true"></div><div class="fill" aria-hidden="true"></div>' + dots +
           '<input class="sl2" type="range" min="0" max="700" step="1" value="0" aria-label="Ta‘mir bosqichlari: korobkadan topshirishgacha"></div>' +
         '</div>' +
-        '<div class="cta"><button type="button" class="btn main" data-go="/ustalar">Usta topish</button>' +
+        '<div class="cta"><button type="button" class="btn main" data-go="/chaqirish">Usta chaqirish</button>' +
         '<button type="button" class="btn btn-outline second" data-go="/smeta">Narxni hisoblash</button></div>' +
+        '<div class="regline" style="justify-content:center"><button type="button" class="linkbtn" data-go="/ustalar">Ustalar ro‘yxatini ko‘rish</button></div>' +
         '<div class="regline" style="flex-direction:column;align-items:center"><button type="button" class="linkbtn" data-go="/elon">Ishchi kerakmi? E‘lon bering</button><button type="button" class="linkbtn" data-go="/royxat">Siz ustamisiz? Ro‘yxatdan o‘ting</button></div>' +
         '<div class="trust">' + D.homeTrust.map(function (t) {
           return '<div><i aria-hidden="true">' + ICON(t.d) + '</i><span>' + esc(t.label) + '</span></div>';

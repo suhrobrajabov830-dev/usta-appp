@@ -36,6 +36,7 @@
     '/loyihalar': { tab: 'ustalar', title: 'Loyihalar', render: function (el, r, id) { window.UstaScreens.projects(el, r, id); } },
     '/loyiha': { tab: 'ustalar', title: 'Loyiha', hideTabbar: true, render: function (el, r, id) { window.UstaScreens.projectView(el, r, id); } },
     '/loyiha-qosh': { tab: 'ustalar', title: 'Loyiha qo‘shish', hideTabbar: true, render: function (el, r, id) { window.UstaScreens.projectForm(el, r, id); } },
+    '/chaqirish': { tab: 'ustalar', title: 'Usta chaqirish', hideTabbar: true, render: function (el, r, id) { window.UstaScreens.order(el, r, id); } },
     '/royxat': { tab: 'profil', title: 'Usta bo‘lib ro‘yxatdan o‘tish', hideTabbar: true, render: function (el, r, id) { window.UstaScreens.signup(el, r, id); } }
   };
 
@@ -88,7 +89,7 @@
 
     // Telegram "Orqaga" tugmasi: asosiy ekranlardan tashqarida ko'rinadi
     if (tg && tg.BackButton) {
-      var isDeep = p.base === '/usta' || p.base === '/buyurtma' || p.base === '/royxat' || p.base === '/profilim' || p.base === '/elon' || p.base === '/loyiha' || p.base === '/loyiha-qosh';
+      var isDeep = p.base === '/usta' || p.base === '/buyurtma' || p.base === '/royxat' || p.base === '/profilim' || p.base === '/elon' || p.base === '/loyiha' || p.base === '/loyiha-qosh' || p.base === '/chaqirish';
       if (isDeep) tg.BackButton.show(); else tg.BackButton.hide();
     }
   }

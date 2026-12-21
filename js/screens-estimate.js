@@ -50,8 +50,9 @@
     var tg = window.Telegram && window.Telegram.WebApp;
     function say(msg) { msg = window.UstaI18n.t(msg); if (tg && tg.showAlert) tg.showAlert(msg); else alert(msg); }
     el.querySelector('#send').addEventListener('click', function () {
-      // Server hali yo'q: usta tanlash va yuborish keyingi bosqichda ulanadi.
-      say('Ustaga yuborish tez orada qo‘shiladi.');
+      var j = D.estimateJobs[state.job];
+      window.UstaOrderDraft = { text: 'Smeta: ' + j.name + ', ' + areaText(areaNum()) + ' kv.m, taxminan ' + el.querySelector('#range').textContent + ' so‘m' };
+      window.UstaApp.go('/chaqirish');
     });
     el.querySelector('#pdf').addEventListener('click', function () { window.print(); });
     paint();

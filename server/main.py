@@ -5,6 +5,7 @@ Vazifalari:
                   egasiga Telegram da "Tasdiqlash / Rad etish" tugmalari bilan xabar boradi.
   POST /tg      - Telegram webhook: egasi tugmani bossa, usta holati o'zgaradi.
   GET  /masters - ustalar ro'yxati (faqat Telegram ichidan, initData tekshiriladi).
+  POST /order, /order/photo, /order/send - mijoz buyurtmasi mos ustalarga Telegramda boradi.
   POST /report  - shikoyat egasiga botda yuboriladi.
   POST /review  - mijoz ustaga baho va sharh qoldiradi.
   POST /profile - usta o'z narxlarini saqlaydi.
@@ -55,6 +56,7 @@ RATE_SECONDS = 60
 REVIEW_RATE_SECONDS = 10
 _last_apply = {}   # user_id -> oxirgi ariza vaqti
 _last_report = {}
+_last_order = {}
 _last_project = {}
 _last_review = {}  # user_id -> oxirgi baho vaqti
 _last_job = {}     # user_id -> oxirgi e'lon vaqti
@@ -242,7 +244,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/jobs":
             return self.get_jobs()
         if path.startswith("/pphoto/"):
-            return self.get_photo(path, True)
+            return self.get_photo(path, "project")
+        if path.startswith("/ophoto/"):
+            return self.get_photo(path, "order")
         if path == "/projects":
             return self.get_projects()
         if path == "/masters":
@@ -266,9 +270,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?")[0]
-        if path not in ("/apply", "/review", "/tg", "/profile", "/photo", "/job", "/job/delete", "/report", "/project", "/project/photo", "/project/delete"):
+        if path not in ("/apply", "/review", "/tg", "/profile", "/photo", "/job", "/job/delete", "/report", "/project", "/project/photo", "/project/delete", "/order", "/order/photo", "/order/send"):
             return self._send(404, {"ok": False})
-        data = self._json(MAX_PHOTO_BODY if path in ("/photo", "/project/photo") else MAX_BODY)
+        data = self._json(MAX_PHOTO_BODY if path in ("/photo", "/project/photo", "/order/photo") else MAX_BODY)
         if data is None:
             return
         if path == "/tg":
@@ -278,13 +282,15 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(401, {"ok": False, "error": "auth"})
         if path == "/apply":
             return self.on_apply(user, data)
-        if path in ("/profile", "/photo", "/job", "/job/delete", "/project", "/project/photo", "/project/delete"):
+        if path in ("/profile", "/photo", "/job", "/job/delete", "/project", "/project/photo", "/project/delete",
+                    "/order", "/order/photo", "/order/send"):
             if not sb_on():
                 return self._send(503, {"ok": False, "error": "baza"})
             try:
                 return {"/profile": self.on_profile, "/photo": self.on_photo, "/job": self.on_job,
                         "/job/delete": self.on_job_delete, "/project": self.on_project,
-                        "/project/photo": self.on_project_photo, "/project/delete": self.on_project_delete}[path](user, data)
+                        "/project/photo": self.on_project_photo, "/project/delete": self.on_project_delete,
+                        "/order": self.on_order, "/order/photo": self.on_order_photo, "/order/send": self.on_order_send}[path](user, data)
             except Exception as exc:
                 print("xato", path, exc, flush=True)
                 return self._send(502, {"ok": False, "error": "baza"})
@@ -336,12 +342,14 @@ class Handler(BaseHTTPRequestHandler):
         drop_cache()
         self._send(200, {"ok": True})
 
-    def get_photo(self, path, project=False):
+    def get_photo(self, path, kind=None):
         parts = path.split("/")  # ["", "photo", id, idx]
         if len(parts) != 4 or not UUID_RE.match(parts[2]) or not parts[3].isdigit() or not sb_on():
             return self._send(404, {"ok": False})
         try:
-            if project:
+            if kind == "order":
+                rows = sb("GET", "order_photos?order_id=eq.%s&idx=eq.%d&select=data" % (parts[2], int(parts[3])))
+            elif kind == "project":
                 rows = sb("GET", "project_photos?project_id=eq.%s&idx=eq.%d&select=data" % (parts[2], int(parts[3])))
             else:
                 rows = sb("GET", "photos?master_id=eq.%s&idx=eq.%d&select=data" % (parts[2], int(parts[3])))
@@ -550,6 +558,107 @@ class Handler(BaseHTTPRequestHandler):
         sb("DELETE", "projects?id=eq.%s&tg_id=eq.%d" % (pid, user["id"]))
         self._send(200, {"ok": True})
 
+    # ---- Usta chaqirish (mijoz buyurtmasi ustalarga Telegramda boradi) ----
+    def on_order(self, user, data):
+        o = data.get("order")
+        if not isinstance(o, dict) or not clean(o.get("trade"), 40) or not clean(o.get("phone"), 30) or not clean(o.get("text"), 500):
+            return self._send(400, {"ok": False, "error": "forma"})
+        now = time.time()
+        if now - _last_order.get(user["id"], 0) < 30:
+            return self._send(429, {"ok": False, "error": "tez-tez"})
+        uname = user.get("username")
+        row = sb("POST", "orders", {"tg_id": user["id"], "author": clean(user.get("first_name"), 30),
+                                    "trade": clean(o.get("trade"), 40), "region": clean(o.get("region"), 40),
+                                    "city": clean(o.get("city"), 40), "text": clean(o.get("text"), 500),
+                                    "when_text": clean(o.get("when"), 30), "phone": clean(o.get("phone"), 30),
+                                    "telegram": ("@" + uname) if uname else ""}, "return=representation")
+        _last_order[user["id"]] = now
+        self._send(200, {"ok": True, "id": row[0]["id"] if row else None})
+
+    def on_order_photo(self, user, data):
+        oid = str(data.get("id") or "")
+        idx = data.get("idx")
+        img = data.get("data")
+        if not UUID_RE.match(oid) or not isinstance(idx, int) or isinstance(idx, bool) or not 0 <= idx <= 2:
+            return self._send(400, {"ok": False, "error": "forma"})
+        if not sb("GET", "orders?id=eq.%s&tg_id=eq.%d&select=id" % (oid, user["id"])):
+            return self._send(404, {"ok": False, "error": "yoq"})
+        prefix = "data:image/jpeg;base64,"
+        if not isinstance(img, str) or not img.startswith(prefix) or len(img) > MAX_PHOTO_DATA:
+            return self._send(400, {"ok": False, "error": "rasm"})
+        try:
+            raw = base64.b64decode(img[len(prefix):], validate=True)
+        except ValueError:
+            return self._send(400, {"ok": False, "error": "rasm"})
+        if raw[:3] != b"\xff\xd8\xff":
+            return self._send(400, {"ok": False, "error": "rasm"})
+        sb("POST", "order_photos?on_conflict=order_id,idx", {"order_id": oid, "idx": idx, "data": img[len(prefix):],
+                                                           "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())},
+           "resolution=merge-duplicates,return=minimal")
+        self._send(200, {"ok": True})
+
+    def on_order_send(self, user, data):
+        oid = str(data.get("id") or "")
+        if not UUID_RE.match(oid):
+            return self._send(400, {"ok": False, "error": "forma"})
+        rows = sb("GET", "orders?id=eq.%s&tg_id=eq.%d&select=*" % (oid, user["id"]))
+        if not rows:
+            return self._send(404, {"ok": False, "error": "yoq"})
+        o = rows[0]
+        if o.get("sent"):
+            return self._send(200, {"ok": True, "sent": 0})
+        photos = sb("GET", "order_photos?order_id=eq.%s&select=idx,ts&order=idx.asc" % oid) or []
+        urls = ["%s/ophoto/%s/%d?v=%s" % (PUBLIC_URL, oid, p["idx"], re.sub(r"\D", "", str(p.get("ts", "")))[:14]) for p in photos] if PUBLIC_URL else []
+        ms = sb("GET", "masters?status=neq.rejected&trade=eq.%s&region=eq.%s&select=tg_id,city,status&limit=60" % (
+            urllib.parse.quote(o["trade"]), urllib.parse.quote(o["region"]))) or []
+        ms = [m for m in ms if m["tg_id"] != user["id"]]
+        ms.sort(key=lambda m: (m["city"] != o["city"], m["status"] != "verified"))
+        ms = ms[:10]
+        text = "Yangi buyurtma\nKim kerak: %s\nJoy: %s, %s\nQachon: %s\n\n%s" % (
+            o["trade"], o["city"], o["region"], o["when_text"] or "-", o["text"])
+        markup = {"inline_keyboard": [[{"text": "✅ Qabul qilaman", "callback_data": "o:%s" % oid}]]}
+        n = 0
+        for m in ms:
+            try:
+                self._push_order(m["tg_id"], text, urls, markup)
+                n += 1
+            except Exception as exc:
+                print("buyurtma yuborish xato:", exc, flush=True)
+        try:
+            send(ADMIN_CHAT_ID, "(Egaga nusxa, %d ta ustaga yuborildi)\n%s\nMijoz: %s %s %s" % (n, text, o["author"], o["phone"], o["telegram"]))
+        except Exception as exc:
+            print("nusxa xato:", exc, flush=True)
+        sb("PATCH", "orders?id=eq.%s" % oid, {"sent": True})
+        self._send(200, {"ok": True, "sent": n})
+
+    def _push_order(self, chat, text, urls, markup):
+        if urls:
+            p = {"chat_id": chat, "photo": urls[0], "caption": text[:1000], "reply_markup": markup}
+            tg_call("sendPhoto", p)
+            for u in urls[1:]:
+                tg_call("sendPhoto", {"chat_id": chat, "photo": u})
+        else:
+            send(chat, text, markup)
+
+    def accept_order(self, cq, oid):
+        uid = (cq.get("from") or {}).get("id")
+        m = sb("GET", "masters?tg_id=eq.%s&status=neq.rejected&select=name,phone,telegram,trade" % uid) if uid else []
+        o = sb("GET", "orders?id=eq.%s&select=*" % oid) if UUID_RE.match(oid) else []
+        if not m or not o:
+            return tg_call("answerCallbackQuery", {"callback_query_id": cq["id"], "text": "Buyurtma topilmadi"})
+        m, o = m[0], o[0]
+        tg_call("answerCallbackQuery", {"callback_query_id": cq["id"], "text": "Qabul qilindi"})
+        send(uid, "Mijoz aloqasi:\n%s\nTelefon: %s %s\n\nTezroq qo‘ng‘iroq qiling." % (o["author"], o["phone"], o["telegram"]))
+        try:
+            send(o["tg_id"], "%s (%s) buyurtmangizni qabul qildi.\nTelefon: %s %s\nUsta sizga qo‘ng‘iroq qiladi." % (
+                m["name"], m["trade"], m["phone"], m["telegram"]))
+        except Exception as exc:
+            print("mijozga xabar xato:", exc, flush=True)
+        msg = cq.get("message") or {}
+        if msg.get("message_id"):
+            tg_call("editMessageReplyMarkup", {"chat_id": (msg.get("chat") or {}).get("id", uid), "message_id": msg["message_id"],
+                                               "reply_markup": {"inline_keyboard": [[{"text": "✅ Qabul qildingiz", "callback_data": "n"}]]}})
+
     # ---- Shikoyat: egasiga botda xabar ----
     def on_report(self, user, data):
         kind = data.get("kind")
@@ -596,6 +705,8 @@ class Handler(BaseHTTPRequestHandler):
         if not cq:
             return
         try:
+            if str(cq.get("data") or "").startswith("o:") and sb_on():
+                return self.accept_order(cq, str(cq["data"])[2:])
             if str((cq.get("from") or {}).get("id")) != str(ADMIN_CHAT_ID):
                 return tg_call("answerCallbackQuery", {"callback_query_id": cq["id"], "text": "Ruxsat yo‘q"})
             act = str(cq.get("data") or "")

@@ -106,6 +106,14 @@
   };
 
   Object.assign(RU, {
+    'Usta chaqirish': 'Вызвать мастера', 'Qaysi usta kerak?': 'Какой мастер нужен?', 'Nima bo‘ldi?': 'Что случилось?',
+    'Muammoni qisqa yozing. Rasm ustaga tushunishga yordam beradi.': 'Коротко опишите проблему. Фото поможет мастеру понять.',
+    'Masalan: oshxonada kran oqyapti': 'Например: на кухне течёт кран', 'Muammoni qisqacha yozing.': 'Коротко напишите проблему.',
+    'Usta qabul qilgach, sizga shu raqamga qo‘ng‘iroq qiladi.': 'Когда мастер примет заказ, он позвонит на этот номер.',
+    'Ustalarga yuborish': 'Отправить мастерам', 'Buyurtma yuborildi!': 'Заказ отправлен!', 'Bosh sahifaga': 'На главную',
+    'Hozircha bu hududda mos usta topilmadi. Buyurtmangiz saqlandi, tez orada siz bilan bog‘lanamiz.': 'Пока в этом регионе подходящих мастеров нет. Заказ сохранён, мы скоро свяжемся с вами.',
+    'Ustalar ro‘yxatini ko‘rish': 'Смотреть список мастеров', 'Buyurtma berish faqat Telegram ichida ishlaydi.': 'Заказ работает только внутри Telegram.',
+    'Muammo': 'Проблема', 'Rasm': 'Фото', 'Usta': 'Мастер',
     'Loyihalar': 'Проекты', 'Loyiha': 'Проект', 'Loyiha qo‘shish': 'Добавить проект', '+ Loyiha qo‘shish': '+ Добавить проект',
     'Uy loyihalari, chizmalar va dizayn. Yoqqanini tanlab, muallifga yozing.': 'Проекты домов, чертежи и дизайн. Выберите понравившийся и напишите автору.',
     'Hozircha loyihalar yo‘q. Birinchi bo‘lib qo‘shing!': 'Пока проектов нет. Добавьте первым!',
@@ -228,6 +236,7 @@
 
   var MONTHS = { dekabr: 'декабря' };
   var PATTERNS = [
+    [/^Buyurtma (\d+) ta ustaga yuborildi\./, function (m) { return 'Заказ отправлен ' + m[1] + ' мастерам. Мастер, принявший заказ, напишет вам в Telegram и позвонит.'; }],
     [/^(\d+) ta$/, function (m) { return m[1] + ' чел.'; }],
     [/^(\d+) kishi$/, function (m) { return m[1] + ' чел.'; }],
     [/^([^·,]+) shahri$/, function (m) { return 'г. ' + place(m[1]); }],
