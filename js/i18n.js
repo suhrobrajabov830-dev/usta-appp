@@ -106,6 +106,34 @@
   };
 
   Object.assign(RU, {
+    "Ishchi kerak": "Нужен работник", "E'lon berish": "Дать объявление", "+ E'lon berish": "+ Дать объявление",
+    "E'lonlar faqat Telegram ichida ko'rinadi.": "Объявления видны только внутри Telegram.",
+    "E'lonlarni yuklab bo'lmadi. Internetni tekshiring.": "Не удалось загрузить объявления. Проверьте интернет.",
+    "Hozircha e'lonlar yo'q": "Пока объявлений нет", "E'lonni o'chirish": "Удалить объявление",
+    "O'chirib bo'lmadi. Internetni tekshiring.": "Не удалось удалить. Проверьте интернет.",
+    "Ishchi kerakmi? E'lon bering": "Нужен работник? Дайте объявление",
+    "Kim kerak?": "Кто нужен?", "Nechta odam kerak?": "Сколько человек нужно?", "Qaysi viloyatda?": "В какой области?",
+    "Qaysi tuman yoki shaharda?": "В каком районе или городе?", "Qachon kerak?": "Когда нужно?",
+    "Bugun": "Сегодня", "Ertaga": "Завтра", "Shu hafta": "На этой неделе", "Kelishamiz": "По договорённости",
+    "10 va undan ko'p": "10 и больше", "Ishchilar sizga shu raqamga qo'ng'iroq qiladi.": "Работники будут звонить вам на этот номер.",
+    "Qisqacha izoh": "Короткое пояснение", "Ixtiyoriy. Masalan: \"Kafel ishiga yordamchi kerak\".": "Необязательно. Например: «Нужен помощник для укладки плитки».",
+    "Ixtiyoriy. Masalan: “Kafel ishiga yordamchi kerak”.": "Необязательно. Например: «Нужен помощник для укладки плитки».",
+    "Kim kerak": "Кто нужен", "Nechta": "Сколько", "Qachon": "Когда", "Izoh": "Пояснение", "E'lonni joylash": "Разместить объявление",
+    "E'lon joylandi!": "Объявление размещено!", "Ishchilar sizga qo'ng'iroq qiladi yoki Telegramda yozadi.": "Работники позвонят вам или напишут в Telegram.",
+    "E'lonlarga o'tish": "К объявлениям", "Sizda 5 ta e'lon bor. Avval eskisini o'chiring.": "У вас уже 5 объявлений. Сначала удалите старое.",
+    "Mening profilim": "Мой профиль", "Narx va rasmlarni tahrirlash": "Изменить цены и фото",
+    "Narxlaringiz va ish rasmlaringizni qo'shing: mijozlar ko'proq ishonadi.": "Добавьте цены и фото работ: клиенты будут больше доверять.",
+    "Ish rasmlari": "Фото работ", "Faqat o'zingiz bajargan ishlarning haqiqiy rasmlarini qo'shing. 6 tagacha.": "Добавляйте только настоящие фото своих работ. До 6 штук.",
+    "Rasm": "Фото", "Narxlar": "Цены", "Ish nomi": "Название работы", "Narxi, so'm": "Цена, сум", "+ Narx qo'shish": "+ Добавить цену",
+    "Narxlarni saqlash": "Сохранить цены", "Saqlandi.": "Сохранено.", "O'chirish": "Удалить",
+    "Saqlab bo'lmadi. Birozdan keyin qayta urinib ko'ring.": "Не удалось сохранить. Повторите позже.",
+    "Saqlab bo'lmadi. Internetni tekshiring.": "Не удалось сохранить. Проверьте интернет.",
+    "Rasmni o'chirib bo'lmadi.": "Не удалось удалить фото.", "Rasmni o'qib bo'lmadi. Boshqa rasm tanlang.": "Не удалось прочитать фото. Выберите другое.",
+    "Rasmni yuklab bo'lmadi. Birozdan keyin qayta urinib ko'ring.": "Не удалось загрузить фото. Повторите позже.",
+    "Rasmni yuklab bo'lmadi. Internetni tekshiring.": "Не удалось загрузить фото. Проверьте интернет.",
+    "Ish rasmlari hali yo'q": "Фото работ пока нет", "Ish rasmi": "Фото работы"
+  });
+  Object.assign(RU, {
     "O'zbekiston": "Узбекистан", "Butun O'zbekiston": "Весь Узбекистан", "Hudud tanlang": "Выберите регион", "Hudud": "Регион",
     "Yana": "Ещё", "Kamroq": "Меньше", "Qaysi viloyatda ishlaysiz?": "В какой области вы работаете?",
     "Qaysi tuman yoki shaharda ishlaysiz?": "В каком районе или городе вы работаете?",
@@ -184,6 +212,8 @@
 
   var MONTHS = { dekabr: 'декабря' };
   var PATTERNS = [
+    [/^(\d+) ta$/, function (m) { return m[1] + ' чел.'; }],
+    [/^(\d+) kishi$/, function (m) { return m[1] + ' чел.'; }],
     [/^([^·,]+) shahri$/, function (m) { return 'г. ' + place(m[1]); }],
     [/^([^·,]+) tumani$/, function (m) { return 'район ' + place(m[1]); }],
     [/^([\d ]+|—) so'mdan$/, function (m) { return 'от ' + m[1] + ' сум'; }],

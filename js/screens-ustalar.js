@@ -100,6 +100,7 @@
     el.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center"><button type="button" class="loc"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg><span class="regtxt">' + esc(window.UstaRegion.label()) + '</span>' +
       '<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>' + window.UstaI18n.switcher('light') + '</div>' +
+      '<div class="seg"><button type="button" class="on">Ustalar</button><button type="button" data-job="1">Ishchi kerak</button></div>' +
       '<h1>Usta toping</h1>' +
       '<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>' +
       '<input type="text" id="q" aria-label="Usta yoki xizmat qidirish" placeholder="Usta yoki xizmat nomi"></label>' +
@@ -113,6 +114,9 @@
       if (!b) return;
       if (b.getAttribute('data-more')) { state.more = !state.more; drawChips(el); return; }
       state.cat = b.getAttribute('data-cat'); renderList(el);
+    });
+    el.querySelector('.seg').addEventListener('click', function (e) {
+      if (e.target.closest('[data-job]')) window.UstaApp.go('/elonlar');
     });
     el.querySelector('.loc').addEventListener('click', function () {
       window.UstaRegion.pick(el, function () {
@@ -135,7 +139,7 @@
   // ---- Baho berish (faqat server ulangan bo'lsa) ----
   function rateBox(m) {
     if (!window.UstaAPI.on) return '';
-    if (m.mine) return '<section class="sec"><p class="hint">Bu sizning profilingiz.</p></section>';
+    if (m.mine) return '<section class="sec"><p class="hint">Bu sizning profilingiz.</p><button type="button" class="btn btn-outline" id="editme" style="height:48px">Narx va rasmlarni tahrirlash</button></section>';
     var st = ''; for (var i = 1; i <= 5; i++) st += '<button type="button" class="star" data-s="' + i + '" aria-label="' + i + '">' + STAR + '</button>';
     return '<section class="sec"><h2>Baho bering</h2><div class="card rbox"><div class="starpick" role="group">' + st + '</div>' +
       '<input type="text" id="rtext" maxlength="300" placeholder="Fikringiz (ixtiyoriy)" aria-label="Fikringiz (ixtiyoriy)">' +
@@ -175,6 +179,7 @@
   // ---- Usta profili ----
   function renderProfile(el, route, id) {
     var api = window.UstaAPI;
+    if (api.on && api.state === 'fail') { window.UstaApp.go('/ustalar'); return; }
     if (api.on && api.state !== 'ok') {
       // sahifa yangilanganda (to'g'ridan-to'g'ri havola) avval ro'yxat yuklanadi
       el.className = 'screen';
@@ -187,10 +192,15 @@
     el.className = 'screen flush';
 
     var slots = '';
-    for (var i = 0; i < 3; i++) {
-      slots += m.works[i]
-        ? '<div class="slot"><img src="' + esc(m.works[i]) + '" alt="Ish rasmi"></div>'
-        : '<div class="slot">Ish rasmi</div>';
+    var urls = m.works.map(function (w) { return typeof w === 'string' ? w : w.url; });
+    if (urls.length) {
+      slots = urls.map(function (u, i) {
+        return '<button type="button" class="slot" data-view="' + i + '" aria-label="Ish rasmi"><img src="' + esc(u) + '" alt="Ish rasmi"></button>';
+      }).join('');
+    } else if (window.UstaAPI.on) {
+      slots = '<p class="empty" style="grid-column:1/-1;padding:8px 0">Ish rasmlari hali yo‘q</p>';
+    } else {
+      for (var i = 0; i < 3; i++) slots += '<div class="slot">Ish rasmi</div>';
     }
     var prices = m.prices.length ? '<div class="card ptable">' + m.prices.map(function (p) {
       return '<div class="prow"><span>' + esc(p.name) + '</span><b>' + esc(p.price) + '</b></div>';
@@ -225,6 +235,17 @@
     el.querySelector('#back').addEventListener('click', function () { history.back(); });
     var tg = window.Telegram && window.Telegram.WebApp;
     bindRate(el, route, id, m);
+    var wk = el.querySelector('.works');
+    if (wk) wk.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-view]'); if (!b) return;
+      var ov = document.createElement('div');
+      ov.className = 'rback viewer';
+      ov.innerHTML = '<img src="' + esc(urls[Number(b.getAttribute('data-view'))]) + '" alt="Ish rasmi">';
+      ov.addEventListener('click', function () { ov.remove(); });
+      el.appendChild(ov);
+    });
+    var ed = el.querySelector('#editme');
+    if (ed) ed.addEventListener('click', function () { window.UstaApp.go('/profilim'); });
     function notReady() {
       var msg = 'Bu usta uchun aloqa ma’lumoti hali kiritilmagan.';
       msg = window.UstaI18n.t(msg);

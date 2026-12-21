@@ -6,6 +6,10 @@ Vazifalari:
   POST /tg      - Telegram webhook: egasi tugmani bossa, usta holati o'zgaradi.
   GET  /masters - ustalar ro'yxati (faqat Telegram ichidan, initData tekshiriladi).
   POST /review  - mijoz ustaga baho va sharh qoldiradi.
+  POST /profile - usta o'z narxlarini saqlaydi.
+  POST /photo   - usta ish rasmini qo'shadi/o'chiradi (rasm bazada saqlanadi).
+  GET  /photo/<usta_id>/<n> - ish rasmi (ochiq).
+  GET  /jobs, POST /job, POST /job/delete - "Ishchi kerak" e'lonlari.
   GET  /health  - tirikligini tekshirish.
 
 Faqat standart Python kutubxonalari ishlatiladi (qo'shimcha o'rnatish shart emas).
@@ -20,6 +24,7 @@ Muhit o'zgaruvchilari (Render da kiritiladi, kodda yozilmaydi):
 Supabase kiritilmagan bo'lsa, server eski rejimda ishlaydi: ariza faqat egasiga xabar bo'lib boradi.
 """
 import hashlib
+import base64
 import hmac
 import json
 import os
@@ -39,11 +44,17 @@ SB_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SB_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "")
 PUBLIC_URL = (os.environ.get("RENDER_EXTERNAL_URL") or os.environ.get("PUBLIC_URL") or "").rstrip("/")
 MAX_BODY = 8 * 1024
+MAX_PHOTO_BODY = 420 * 1024  # siqilgan rasm (base64) uchun
+MAX_PHOTO_DATA = 360 * 1024
+JOB_RATE_SECONDS = 20
+JOB_DAYS = 14
+MAX_OPEN_JOBS = 5
 INITDATA_MAX_AGE = 24 * 3600
 RATE_SECONDS = 60
 REVIEW_RATE_SECONDS = 10
 _last_apply = {}   # user_id -> oxirgi ariza vaqti
 _last_review = {}  # user_id -> oxirgi baho vaqti
+_last_job = {}     # user_id -> oxirgi e'lon vaqti
 _cache = {"t": 0, "rows": None}
 UUID_RE = re.compile(r"^[0-9a-fA-F-]{36}$")
 
@@ -162,9 +173,13 @@ def load_masters():
         return _cache["rows"]
     masters = sb("GET", "masters?status=neq.rejected&select=*&order=created_at.desc") or []
     reviews = sb("GET", "reviews?select=master_id,stars,author,text,created_at&order=created_at.desc") or []
+    photos = sb("GET", "photos?select=master_id,idx,ts&order=idx.asc") or []
     by = {}
     for r in reviews:
         by.setdefault(r["master_id"], []).append(r)
+    ph = {}
+    for p in photos:
+        ph.setdefault(p["master_id"], []).append({"idx": p["idx"], "v": re.sub(r"\D", "", str(p.get("ts", "")))[:14]})
     rows = []
     for m in masters:
         rv = by.get(m["id"], [])
@@ -173,6 +188,7 @@ def load_masters():
             "id": m["id"], "tg_id": m["tg_id"], "name": m["name"], "trade": m["trade"], "region": m.get("region", ""), "city": m["city"],
             "phone": m["phone"], "telegram": m["telegram"], "years": m["years"], "status": m["status"],
             "rating": avg, "review_count": len(rv),
+            "prices": m.get("prices") if isinstance(m.get("prices"), list) else [], "photos": ph.get(m["id"], []),
             "reviews": [{"author": x["author"], "stars": x["stars"], "text": x["text"], "date": x["created_at"][:10]} for x in rv[:5]],
         })
     # tasdiqlanganlar va yuqori reytinglilar oldinda
@@ -197,12 +213,12 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _json(self):
+    def _json(self, limit=MAX_BODY):
         try:
             size = int(self.headers.get("Content-Length", "0"))
         except ValueError:
             size = 0
-        if size <= 0 or size > MAX_BODY:
+        if size <= 0 or size > limit:
             self._send(413, {"ok": False, "error": "hajm"})
             return None
         try:
@@ -218,6 +234,10 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/health":
             return self._send(200, b"ok", "text/plain")
+        if path.startswith("/photo/"):
+            return self.get_photo(path)
+        if path == "/jobs":
+            return self.get_jobs()
         if path == "/masters":
             if not sb_on():
                 return self._send(503, {"ok": False, "error": "baza"})
@@ -239,9 +259,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?")[0]
-        if path not in ("/apply", "/review", "/tg"):
+        if path not in ("/apply", "/review", "/tg", "/profile", "/photo", "/job", "/job/delete"):
             return self._send(404, {"ok": False})
-        data = self._json()
+        data = self._json(MAX_PHOTO_BODY if path == "/photo" else MAX_BODY)
         if data is None:
             return
         if path == "/tg":
@@ -251,7 +271,127 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(401, {"ok": False, "error": "auth"})
         if path == "/apply":
             return self.on_apply(user, data)
+        if path in ("/profile", "/photo", "/job", "/job/delete"):
+            if not sb_on():
+                return self._send(503, {"ok": False, "error": "baza"})
+            try:
+                return {"/profile": self.on_profile, "/photo": self.on_photo, "/job": self.on_job,
+                        "/job/delete": self.on_job_delete}[path](user, data)
+            except Exception as exc:
+                print("xato", path, exc, flush=True)
+                return self._send(502, {"ok": False, "error": "baza"})
         return self.on_review(user, data)
+
+    # ---- usta profili: narxlar va rasmlar ----
+    def _my_master(self, uid):
+        m = sb("GET", "masters?tg_id=eq.%d&select=id" % uid)
+        return m[0]["id"] if m else None
+
+    def on_profile(self, user, data):
+        mid = self._my_master(user["id"])
+        if not mid:
+            return self._send(404, {"ok": False, "error": "usta"})
+        raw = data.get("prices") if isinstance(data.get("prices"), list) else []
+        prices = []
+        for p in raw[:8]:
+            if isinstance(p, dict) and clean(p.get("name"), 60):
+                prices.append({"name": clean(p.get("name"), 60), "price": clean(p.get("price"), 20)})
+        sb("PATCH", "masters?id=eq.%s" % mid, {"prices": prices})
+        drop_cache()
+        self._send(200, {"ok": True})
+
+    def on_photo(self, user, data):
+        mid = self._my_master(user["id"])
+        if not mid:
+            return self._send(404, {"ok": False, "error": "usta"})
+        idx = data.get("idx")
+        if not isinstance(idx, int) or isinstance(idx, bool) or not 0 <= idx <= 5:
+            return self._send(400, {"ok": False, "error": "forma"})
+        img = data.get("data")
+        if img is None:  # o'chirish
+            sb("DELETE", "photos?master_id=eq.%s&idx=eq.%d" % (mid, idx))
+        else:
+            prefix = "data:image/jpeg;base64,"
+            if not isinstance(img, str) or not img.startswith(prefix) or len(img) > MAX_PHOTO_DATA:
+                return self._send(400, {"ok": False, "error": "rasm"})
+            try:
+                raw = base64.b64decode(img[len(prefix):], validate=True)
+            except ValueError:
+                return self._send(400, {"ok": False, "error": "rasm"})
+            if raw[:3] != b"\xff\xd8\xff":
+                return self._send(400, {"ok": False, "error": "rasm"})
+            sb("POST", "photos?on_conflict=master_id,idx", {"master_id": mid, "idx": idx, "data": img[len(prefix):],
+                                                           "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())},
+               "resolution=merge-duplicates,return=minimal")
+        drop_cache()
+        self._send(200, {"ok": True})
+
+    def get_photo(self, path):
+        parts = path.split("/")  # ["", "photo", id, idx]
+        if len(parts) != 4 or not UUID_RE.match(parts[2]) or not parts[3].isdigit() or not sb_on():
+            return self._send(404, {"ok": False})
+        try:
+            rows = sb("GET", "photos?master_id=eq.%s&idx=eq.%d&select=data" % (parts[2], int(parts[3])))
+        except Exception as exc:
+            print("photo xato:", exc, flush=True)
+            return self._send(502, {"ok": False})
+        if not rows:
+            return self._send(404, {"ok": False})
+        body = base64.b64decode(rows[0]["data"])
+        self.send_response(200)
+        self.send_header("Content-Type", "image/jpeg")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "public, max-age=86400")
+        self.end_headers()
+        self.wfile.write(body)
+
+    # ---- "Ishchi kerak" e'lonlari ----
+    def get_jobs(self):
+        if not sb_on():
+            return self._send(503, {"ok": False, "error": "baza"})
+        user = check_init_data(self.headers.get("X-Init-Data"))
+        if not user or "id" not in user:
+            return self._send(401, {"ok": False, "error": "auth"})
+        since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - JOB_DAYS * 86400))
+        try:
+            rows = sb("GET", "jobs?created_at=gte.%s&select=*&order=created_at.desc&limit=100" % urllib.parse.quote(since)) or []
+        except Exception as exc:
+            print("jobs xato:", exc, flush=True)
+            return self._send(502, {"ok": False, "error": "baza"})
+        out = [{"id": j["id"], "trade": j["trade"], "qty": j["qty"], "region": j["region"], "city": j["city"],
+                "when": j["when_text"], "note": j["note"], "phone": j["phone"], "telegram": j["telegram"],
+                "author": j["author"], "date": str(j["created_at"])[:10], "mine": j["tg_id"] == user["id"]} for j in rows]
+        self._send(200, {"ok": True, "jobs": out})
+
+    def on_job(self, user, data):
+        j = data.get("job")
+        if not isinstance(j, dict) or not clean(j.get("trade"), 40) or not clean(j.get("phone"), 30):
+            return self._send(400, {"ok": False, "error": "forma"})
+        now = time.time()
+        if now - _last_job.get(user["id"], 0) < JOB_RATE_SECONDS:
+            return self._send(429, {"ok": False, "error": "tez-tez"})
+        mine = sb("GET", "jobs?tg_id=eq.%d&select=id" % user["id"]) or []
+        if len(mine) >= MAX_OPEN_JOBS:
+            return self._send(409, {"ok": False, "error": "kop"})
+        try:
+            qty = max(1, min(50, int(clean(j.get("qty"), 3) or 1)))
+        except ValueError:
+            qty = 1
+        author = clean(user.get("first_name"), 30)
+        uname = user.get("username")
+        sb("POST", "jobs", {"tg_id": user["id"], "author": author, "trade": clean(j.get("trade"), 40), "qty": qty,
+                            "region": clean(j.get("region"), 40), "city": clean(j.get("city"), 40),
+                            "when_text": clean(j.get("when"), 30), "note": clean(j.get("note"), 200),
+                            "phone": clean(j.get("phone"), 30), "telegram": ("@" + uname) if uname else ""}, "return=minimal")
+        _last_job[user["id"]] = now
+        self._send(200, {"ok": True})
+
+    def on_job_delete(self, user, data):
+        jid = str(data.get("id") or "")
+        if not UUID_RE.match(jid):
+            return self._send(400, {"ok": False, "error": "forma"})
+        sb("DELETE", "jobs?id=eq.%s&tg_id=eq.%d" % (jid, user["id"]))
+        self._send(200, {"ok": True})
 
     # ---- ariza ----
     def on_apply(self, user, data):

@@ -291,3 +291,27 @@ h2{margin:0;font-size:14px;font-weight:600;color:var(--text2)}
 .ropt.on{border-color:var(--primary);background:var(--tint);color:var(--primary-dark)}
 .chip.more{border-style:dashed;color:var(--primary-dark)}
 .loc .regtxt{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---- Profilim: narxlar va rasmlar ---- */
+.prbox{display:flex;flex-direction:column;gap:8px}
+.prrow{display:grid;grid-template-columns:1.4fr 1fr 44px;gap:8px;align-items:center}
+.prrow input{height:48px;border:1px solid var(--input-border);border-radius:12px;padding:0 12px;font-size:16px;font-family:inherit;min-width:0}
+.prdel{width:44px;height:44px;border:0;border-radius:12px;background:var(--border);color:var(--text2);font-size:22px;line-height:1}
+.works .slot{position:relative;border:0;padding:0}
+.works .slot.add{background:var(--tint);color:var(--primary-dark);font-size:13px;font-weight:600;flex-direction:column;gap:2px;font-family:inherit}
+.works .slot.add span{font-size:26px;line-height:1}
+.pdel2{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(20,16,12,0.72);color:#fff;font-size:20px;line-height:1}
+.rback.viewer{align-items:center;background:rgba(0,0,0,0.88)}
+.rback.viewer img{max-width:100%;max-height:100%;object-fit:contain}
+
+/* ---- E'lonlar ---- */
+.seg{display:flex;gap:4px;padding:4px;background:#fff;border:1px solid var(--input-border);border-radius:14px}
+.seg button{flex:1;height:44px;border:0;border-radius:10px;background:transparent;font-size:15px;font-weight:600;color:var(--text2);font-family:inherit}
+.seg button.on{background:var(--primary);color:#fff}
+.jcard{display:flex;flex-direction:column;gap:6px}
+.jtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.jtop b{font-size:17px;line-height:22px}
+.jdate,.jsub{font-size:13px;color:var(--text2)}
+.jnote{margin:0;font-size:15px;line-height:20px}
+.jbtns{display:flex;gap:8px;margin-top:4px}
+.jbtns .btn{flex:1;height:48px;padding:0 10px;font-size:14px}

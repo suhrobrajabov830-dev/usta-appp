@@ -16,16 +16,26 @@
     var user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
     var name = user ? [user.first_name, user.last_name].filter(Boolean).join(' ') : '';
     var saved = load();
+    var api = window.UstaAPI;
+    var mine = api && api.mine();
+    if (api && api.on && (api.state === 'idle' || api.state === 'loading')) {
+      // usta ekanligini bilish uchun ro'yxat yuklanadi, keyin ekran qayta chiziladi
+      api.ensure(function () { if (location.hash === '#/profil') renderProfil(el); });
+    }
     el.innerHTML =
       '<div><h1>Profil</h1><p class="sub">' + (name ? esc(name) : 'Xush kelibsiz') + '</p></div>' +
-      '<section class="card promo"><b>Siz ustamisiz?</b><p>Ro‘yxatdan o‘ting: mijozlar sizni topadi, narxlaringiz va ish rasmlaringizni ko‘radi.</p>' +
-      '<button type="button" class="btn" id="go">' + (saved ? 'Arizani ko‘rish' : 'Usta bo‘lib ro‘yxatdan o‘tish') + '</button></section>' +
+      (mine ? '<section class="card promo"><b>Mening profilim</b><p>' + (mine.verified ? 'Tasdiqlangan' : 'Tekshirilmoqda') + '. Narxlaringiz va ish rasmlaringizni qo‘shing: mijozlar ko‘proq ishonadi.</p>' +
+        '<button type="button" class="btn" id="edit">Narx va rasmlarni tahrirlash</button></section>' : '') +
+      (mine ? '' : '<section class="card promo"><b>Siz ustamisiz?</b><p>Ro‘yxatdan o‘ting: mijozlar sizni topadi, narxlaringiz va ish rasmlaringizni ko‘radi.</p>' +
+      '<button type="button" class="btn" id="go">' + (saved ? 'Arizani ko‘rish' : 'Usta bo‘lib ro‘yxatdan o‘tish') + '</button></section>') +
       '<section class="card promo"><b>Til</b><div class="langs" data-no-i18n="1" style="display:flex;gap:8px">' +
         ['uz', 'ru'].map(function (l) {
           return '<button type="button" class="chip' + (window.UstaI18n.lang() === l ? ' active' : '') + '" data-lang="' + l + '" style="flex:1">' + (l === 'uz' ? 'O‘zbekcha' : 'Русский') + '</button>';
         }).join('') + '</div></section>' +
       (saved ? '<p class="hint">' + (saved.sent ? 'Ariza yuborilgan. Ko‘rib chiqilmoqda.' : 'Ariza qoralamasi shu qurilmada saqlangan. Hali ko‘rib chiqishga yuborilmagan.') + '</p>' : '');
-    el.querySelector('#go').addEventListener('click', function () { window.UstaApp.go('/royxat'); });
+    var go = el.querySelector('#go'), ed = el.querySelector('#edit');
+    if (go) go.addEventListener('click', function () { window.UstaApp.go('/royxat'); });
+    if (ed) ed.addEventListener('click', function () { window.UstaApp.go('/profilim'); });
     el.querySelector('.langs').addEventListener('click', function (e) {
       var b = e.target.closest('[data-lang]');
       if (b) window.UstaI18n.setLang(b.getAttribute('data-lang'));

@@ -15,13 +15,23 @@
   }
   function fmtDate(s) { var p = String(s).split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : ''; }
 
+  // "60 000" kabi matnlardan eng arzon narxni topib "60 000 so'mdan" qiladi
+  function priceFrom(prices) {
+    var nums = (prices || []).map(function (p) { return parseInt(String(p.price).replace(/\D/g, ''), 10); })
+      .filter(function (n) { return n > 0; });
+    if (!nums.length) return '';
+    return String(Math.min.apply(null, nums)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' so‘mdan';
+  }
+
   function map(m) {
+    var prices = Array.isArray(m.prices) ? m.prices : [];
     return {
       id: m.id, name: m.name, initials: initials(m.name), trades: [m.trade], jobLabel: m.trade, city: m.city,
       region: m.region || '',
       rating: m.review_count ? String(m.rating).replace('.', ',') : '', reviewCount: m.review_count, years: m.years,
-      priceFrom: '', verified: m.status === 'verified', phone: m.phone, telegram: m.telegram, mine: !!m.mine,
-      works: [], prices: [],
+      priceFrom: priceFrom(prices), verified: m.status === 'verified', phone: m.phone, telegram: m.telegram, mine: !!m.mine,
+      works: (m.photos || []).map(function (p) { return { idx: p.idx, url: cfg.apiUrl + '/photo/' + m.id + '/' + p.idx + '?v=' + p.v }; }),
+      prices: prices,
       reviews: (m.reviews || []).map(function (r) { return { author: r.author, stars: r.stars, when: fmtDate(r.date), text: r.text }; })
     };
   }
@@ -57,6 +67,36 @@
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; });
     });
+  };
+
+  // Umumiy POST. Natija: { status, body }
+  A.post = function (path, body) {
+    body.initData = tg.initData;
+    return fetch(cfg.apiUrl + path, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; });
+    });
+  };
+
+  // Mening usta profilim (agar ro'yxatdan o'tgan bo'lsa)
+  A.mine = function () {
+    if (!A.on || A.state !== 'ok') return null;
+    return D.masters.filter(function (m) { return m.mine; })[0] || null;
+  };
+
+  // "Ishchi kerak" e'lonlari
+  A.jobs = { list: [], state: 'idle', t: 0 };
+  A.loadJobs = function (done, force) {
+    var J = A.jobs;
+    if (!A.on) return done();
+    if (J.state === 'ok' && !force && Date.now() - J.t < 15000) return done();
+    J.state = 'loading';
+    fetch(cfg.apiUrl + '/jobs', { headers: { 'X-Init-Data': tg.initData } })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.ok) { J.list = j.jobs; J.state = 'ok'; J.t = Date.now(); } else J.state = 'fail'; })
+      .catch(function () { J.state = 'fail'; })
+      .then(done);
   };
 
   window.UstaAPI = A;
