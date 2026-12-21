@@ -637,9 +637,12 @@ class Handler(BaseHTTPRequestHandler):
             o["trade"], o["city"], o["region"], o["when_text"] or "-", o["text"])
         markup = {"inline_keyboard": [[{"text": "✅ Qabul qilaman", "callback_data": "o:%s" % oid}]]}
         n = 0
+        msgs = {}
         for m in ms:
             try:
-                self._push_order(m["tg_id"], text, urls, markup)
+                mid = self._push_order(m["tg_id"], text, urls, markup)
+                if mid:
+                    msgs[str(m["tg_id"])] = mid
                 n += 1
             except Exception as exc:
                 print("buyurtma yuborish xato:", exc, flush=True)
@@ -647,17 +650,18 @@ class Handler(BaseHTTPRequestHandler):
             send(ADMIN_CHAT_ID, "(Egaga nusxa, %d ta ustaga yuborildi)\n%s\nMijoz: %s %s %s" % (n, text, o["author"], o["phone"], o["telegram"]))
         except Exception as exc:
             print("nusxa xato:", exc, flush=True)
-        sb("PATCH", "orders?id=eq.%s" % oid, {"sent": True})
+        sb("PATCH", "orders?id=eq.%s" % oid, {"sent": True, "msgs": msgs})
         self._send(200, {"ok": True, "sent": n})
 
     def _push_order(self, chat, text, urls, markup):
         if urls:
             p = {"chat_id": chat, "photo": urls[0], "caption": text[:1000], "reply_markup": markup}
-            tg_call("sendPhoto", p)
+            res = tg_call("sendPhoto", p)
             for u in urls[1:]:
                 tg_call("sendPhoto", {"chat_id": chat, "photo": u})
         else:
-            send(chat, text, markup)
+            res = send(chat, text, markup)
+        return ((res or {}).get("result") or {}).get("message_id")
 
     def accept_order(self, cq, oid):
         uid = (cq.get("from") or {}).get("id")
@@ -666,6 +670,16 @@ class Handler(BaseHTTPRequestHandler):
         if not m or not o:
             return tg_call("answerCallbackQuery", {"callback_query_id": cq["id"], "text": "Buyurtma topilmadi"})
         m, o = m[0], o[0]
+        msg = cq.get("message") or {}
+        chat = (msg.get("chat") or {}).get("id", uid)
+        busy = {"inline_keyboard": [[{"text": "🚫 Buyurtma band qilindi", "callback_data": "n"}]]}
+        # birinchi bosgan usta yutadi (bazada bitta so'rov bilan, poyga bo'lmaydi)
+        won = sb("PATCH", "orders?id=eq.%s&accepted_by=is.null" % oid, {"accepted_by": uid}, "return=representation")
+        if not won:
+            tg_call("answerCallbackQuery", {"callback_query_id": cq["id"], "text": "Buyurtma band qilindi", "show_alert": True})
+            if msg.get("message_id"):
+                tg_call("editMessageReplyMarkup", {"chat_id": chat, "message_id": msg["message_id"], "reply_markup": busy})
+            return
         tg_call("answerCallbackQuery", {"callback_query_id": cq["id"], "text": "Qabul qilindi"})
         send(uid, "Mijoz aloqasi:\n%s\nTelefon: %s %s\n\nTezroq qo‘ng‘iroq qiling." % (o["author"], o["phone"], o["telegram"]))
         try:
@@ -673,10 +687,17 @@ class Handler(BaseHTTPRequestHandler):
                 m["name"], m["trade"], m["phone"], m["telegram"]))
         except Exception as exc:
             print("mijozga xabar xato:", exc, flush=True)
-        msg = cq.get("message") or {}
         if msg.get("message_id"):
-            tg_call("editMessageReplyMarkup", {"chat_id": (msg.get("chat") or {}).get("id", uid), "message_id": msg["message_id"],
+            tg_call("editMessageReplyMarkup", {"chat_id": chat, "message_id": msg["message_id"],
                                                "reply_markup": {"inline_keyboard": [[{"text": "✅ Qabul qildingiz", "callback_data": "n"}]]}})
+        # qolgan ustalarda tugmani o'chiramiz
+        for tid, mid in (won[0].get("msgs") or o.get("msgs") or {}).items():
+            if str(tid) == str(uid):
+                continue
+            try:
+                tg_call("editMessageReplyMarkup", {"chat_id": int(tid), "message_id": mid, "reply_markup": busy})
+            except Exception as exc:
+                print("band xabari xato:", exc, flush=True)
 
     # ---- Shikoyat: egasiga botda xabar ----
     def on_report(self, user, data):
