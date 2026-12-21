@@ -273,3 +273,12 @@ h2{margin:0;font-size:14px;font-weight:600;color:var(--text2)}
 .chips.wrap{flex-wrap:wrap;overflow:visible;margin-right:0;padding-right:0}
 .chips.wrap .chip{height:48px;font-size:15px}
 .regline{display:flex;justify-content:center}
+
+/* ---- Baho berish ---- */
+.rbox{display:flex;flex-direction:column;gap:10px}
+.starpick{display:flex;gap:4px;justify-content:center}
+.star{width:52px;height:52px;border:0;background:none;display:flex;align-items:center;justify-content:center}
+.star svg{width:36px;height:36px;fill:var(--border)}
+.star.on svg{fill:#F5A623}
+.rbox input{height:48px;border:1px solid var(--input-border);border-radius:12px;padding:0 14px;font-size:16px;font-family:inherit}
+.empty+.btn.big{margin-top:8px}

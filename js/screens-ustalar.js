@@ -20,7 +20,8 @@
       '<div class="info">' +
         '<span class="mname">' + esc(m.name) + '</span>' +
         '<span class="mjob">' + esc(m.jobLabel) + ' · ' + esc(m.city) + '</span>' +
-        '<div class="rate">' + STAR + '<b>' + esc(m.rating) + '</b><span>(' + m.reviewCount + ' sharh)</span></div>' +
+        (m.reviewCount ? '<div class="rate">' + STAR + '<b>' + esc(m.rating) + '</b><span>(' + m.reviewCount + ' sharh)</span></div>'
+          : '<div class="rate"><span>Yangi usta</span></div>') +
         '<div class="mfoot">' +
           '<span class="badge' + (m.verified ? ' ok' : '') + '">' + (m.verified ? CHECK : '') + (m.verified ? 'Tasdiqlangan' : 'Tekshirilmoqda') + '</span>' +
           '<span class="mprice">' + esc(m.priceFrom) + '</span>' +
@@ -39,7 +40,19 @@
 
   function renderList(el) {
     var list = filtered();
-    el.querySelector('#mlist').innerHTML = list.length ? list.map(masterCard).join('') : '<p class="empty">Hech narsa topilmadi</p>';
+    var box = el.querySelector('#mlist');
+    var api = window.UstaAPI;
+    if (api.on && api.state !== 'ok') {
+      box.innerHTML = api.state === 'fail'
+        ? '<p class="empty">Ustalarni yuklab bo‘lmadi. Internetni tekshiring.</p><button type="button" class="btn big" id="retry">Qayta urinish</button>'
+        : '<p class="empty">Yuklanmoqda...</p>';
+    } else if (!list.length) {
+      var none = api.on && !D.masters.length;
+      box.innerHTML = '<p class="empty">' + (none ? 'Hozircha ustalar yo‘q' : 'Hech narsa topilmadi') + '</p>' +
+        (none ? '<button type="button" class="btn big" id="reg">Usta bo‘lib ro‘yxatdan o‘ting</button>' : '');
+    } else {
+      box.innerHTML = list.map(masterCard).join('');
+    }
     var chips = el.querySelectorAll('.chip');
     for (var i = 0; i < chips.length; i++) {
       chips[i].classList.toggle('active', chips[i].getAttribute('data-cat') === state.cat);
@@ -69,11 +82,64 @@
       var c = e.target.closest('.mcard');
       if (c) window.UstaApp.go('/usta/' + c.getAttribute('data-id'));
     });
+    el.querySelector('#mlist').addEventListener('click', function (e) {
+      if (e.target.closest('#retry')) { window.UstaAPI.ensure(function () { if (document.contains(el)) renderList(el); }, true); renderList(el); }
+      if (e.target.closest('#reg')) window.UstaApp.go('/royxat');
+    });
     renderList(el);
+    window.UstaAPI.ensure(function () { if (document.contains(el.querySelector('#mlist'))) renderList(el); });
+  }
+
+  // ---- Baho berish (faqat server ulangan bo'lsa) ----
+  function rateBox(m) {
+    if (!window.UstaAPI.on) return '';
+    if (m.mine) return '<section class="sec"><p class="hint">Bu sizning profilingiz.</p></section>';
+    var st = ''; for (var i = 1; i <= 5; i++) st += '<button type="button" class="star" data-s="' + i + '" aria-label="' + i + '">' + STAR + '</button>';
+    return '<section class="sec"><h2>Baho bering</h2><div class="card rbox"><div class="starpick" role="group">' + st + '</div>' +
+      '<input type="text" id="rtext" maxlength="300" placeholder="Fikringiz (ixtiyoriy)" aria-label="Fikringiz (ixtiyoriy)">' +
+      '<button type="button" class="btn" id="rsend">Yuborish</button></div></section>';
+  }
+
+  function bindRate(el, route, id, m) {
+    var pick = el.querySelector('.starpick');
+    if (!pick) return;
+    var val = 0;
+    pick.addEventListener('click', function (e) {
+      var b = e.target.closest('.star'); if (!b) return;
+      val = Number(b.getAttribute('data-s'));
+      var all = pick.querySelectorAll('.star');
+      for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', i < val);
+    });
+    var tg = window.Telegram && window.Telegram.WebApp;
+    function say(msg) { msg = window.UstaI18n.t(msg); if (tg && tg.showAlert) tg.showAlert(msg); else alert(msg); }
+    var btn = el.querySelector('#rsend');
+    btn.addEventListener('click', function () {
+      if (!val) return say('Avval yulduzchani bosing.');
+      btn.disabled = true;
+      window.UstaAPI.review(m.id, val, el.querySelector('#rtext').value.trim()).then(function (res) {
+        if (res.body && res.body.ok) {
+          say('Rahmat! Bahoingiz qabul qilindi.');
+          window.UstaAPI.ensure(function () { if (location.hash === '#/usta/' + id) renderProfile(el, route, id); }, true);
+        } else if (res.status === 429) {
+          say('Bir necha soniyadan keyin qayta urinib ko‘ring.');
+        } else {
+          say('Bahoni yuborib bo‘lmadi. Keyinroq urinib ko‘ring.');
+        }
+      }).catch(function () { say('Bahoni yuborib bo‘lmadi. Keyinroq urinib ko‘ring.'); })
+        .then(function () { btn.disabled = false; });
+    });
   }
 
   // ---- Usta profili ----
   function renderProfile(el, route, id) {
+    var api = window.UstaAPI;
+    if (api.on && api.state !== 'ok') {
+      // sahifa yangilanganda (to'g'ridan-to'g'ri havola) avval ro'yxat yuklanadi
+      el.className = 'screen';
+      el.innerHTML = '<p class="empty">Yuklanmoqda...</p>';
+      api.ensure(function () { if (location.hash === '#/usta/' + id) renderProfile(el, route, id); });
+      return;
+    }
     var m = D.masters.filter(function (x) { return x.id === id; })[0];
     if (!m) { window.UstaApp.go('/ustalar'); return; }
     el.className = 'screen flush';
@@ -98,14 +164,17 @@
       '<div class="pbody">' +
         '<section class="card phead"><div class="row"><div class="avatar lg" aria-hidden="true">' + esc(m.initials) + '</div>' +
           '<div style="display:flex;flex-direction:column;gap:3px;min-width:0"><h1>' + esc(m.name) + '</h1>' +
-          '<span class="sub">' + esc(m.jobLabel) + ' · ' + esc(m.city) + ', ' + esc(m.region) + '</span>' +
-          '<div class="rate">' + STAR + '<b>' + esc(m.rating) + '</b><span>· ' + m.reviewCount + ' sharh · ' + m.years + ' yil tajriba</span></div></div></div>' +
+          '<span class="sub">' + esc(m.jobLabel) + ' · ' + esc(m.city) + (m.region ? ', ' + esc(m.region) : '') + '</span>' +
+          (m.reviewCount
+            ? '<div class="rate">' + STAR + '<b>' + esc(m.rating) + '</b><span>· ' + m.reviewCount + ' sharh · ' + m.years + ' yil tajriba</span></div>'
+            : '<div class="rate"><span>Yangi usta · ' + m.years + ' yil tajriba</span></div>') + '</div></div>' +
           (m.verified
             ? '<div class="verify">' + CHECK + 'Tasdiqlangan: telefoni tekshirilgan</div>'
             : '<div class="verify pending">Tekshirilmoqda</div>') +
         '</section>' +
         '<section class="sec"><h2>Oldingi ishlar</h2><div class="works">' + slots + '</div></section>' +
         '<section class="sec"><h2>Narxlar</h2>' + prices + '</section>' +
+        rateBox(m) +
         '<section class="sec"><h2>Sharhlar</h2>' + reviews + '</section>' +
       '</div>' +
       '<div class="actions"><button type="button" class="btn call" id="call"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>Qo‘ng‘iroq qilish</button>' +
@@ -113,6 +182,7 @@
 
     el.querySelector('#back').addEventListener('click', function () { history.back(); });
     var tg = window.Telegram && window.Telegram.WebApp;
+    bindRate(el, route, id, m);
     function notReady() {
       var msg = 'Bu usta uchun aloqa ma’lumoti hali kiritilmagan.';
       msg = window.UstaI18n.t(msg);

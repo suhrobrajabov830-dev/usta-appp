@@ -106,6 +106,15 @@
   };
 
   Object.assign(RU, {
+    "Yuklanmoqda...": "Загрузка...", "Ustalarni yuklab bo'lmadi. Internetni tekshiring.": "Не удалось загрузить мастеров. Проверьте интернет.",
+    "Qayta urinish": "Повторить", "Hozircha ustalar yo'q": "Пока мастеров нет", "Usta bo'lib ro'yxatdan o'ting": "Зарегистрируйтесь как мастер",
+    "Yangi usta": "Новый мастер", "Baho bering": "Оцените мастера", "Fikringiz (ixtiyoriy)": "Ваш отзыв (необязательно)",
+    "Yuborish": "Отправить", "Bu sizning profilingiz.": "Это ваш профиль.", "Avval yulduzchani bosing.": "Сначала выберите звёзды.",
+    "Rahmat! Bahoingiz qabul qilindi.": "Спасибо! Ваша оценка принята.",
+    "Bir necha soniyadan keyin qayta urinib ko'ring.": "Повторите через несколько секунд.",
+    "Bahoni yuborib bo'lmadi. Keyinroq urinib ko'ring.": "Не удалось отправить оценку. Попробуйте позже."
+  });
+  Object.assign(RU, {
     "Ismingiz nima?": "Как вас зовут?", "Mijozlar sizni shu ism bilan ko'radi.": "Клиенты увидят вас под этим именем.",
     "Ismingizni yozing": "Напишите имя", "Davom etish": "Продолжить", "Bittasini bosing.": "Нажмите на один вариант.",
     "Qanday ish qilasiz?": "Какую работу вы делаете?", "Qaysi shaharda ishlaysiz?": "В каком городе вы работаете?",
@@ -138,6 +147,7 @@
     [/^· (\d+) sharh · (\d+) yil tajriba$/, function (m) {
       return '· ' + m[1] + ' ' + plural(+m[1], 'отзыв', 'отзыва', 'отзывов') + ' · ' + m[2] + ' ' + plural(+m[2], 'год', 'года', 'лет') + ' опыта';
     }],
+    [/^Yangi usta · (\d+) yil tajriba$/, function (m) { return 'Новый мастер · ' + m[1] + ' ' + plural(+m[1], 'год', 'года', 'лет') + ' опыта'; }],
     [/^(\d+) hafta oldin$/, function (m) { return m[1] + ' ' + plural(+m[1], 'неделю', 'недели', 'недель') + ' назад'; }],
     [/^(\d+(?:[.,]\d+)?) kv\.m$/, function (m) { return m[1] + ' м²'; }],
     [/^(\d+) xona$/, function (m) { return m[1] + ' ' + plural(+m[1], 'комната', 'комнаты', 'комнат'); }],

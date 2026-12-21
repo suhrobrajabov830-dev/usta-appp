@@ -14,3 +14,7 @@ services:
         sync: false
       - key: ALLOWED_ORIGIN
         value: https://suhrobrajabov830-dev.github.io
+      - key: SUPABASE_URL
+        value: https://ldvaqhpkdbsmnduwmjgo.supabase.co
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
