@@ -282,3 +282,12 @@ h2{margin:0;font-size:14px;font-weight:600;color:var(--text2)}
 .star.on svg{fill:#F5A623}
 .rbox input{height:48px;border:1px solid var(--input-border);border-radius:12px;padding:0 14px;font-size:16px;font-family:inherit}
 .empty+.btn.big{margin-top:8px}
+
+/* ---- Hudud tanlash ---- */
+.rback{position:fixed;inset:0;z-index:50;background:rgba(20,33,43,0.45);display:flex;align-items:flex-end;justify-content:center}
+.rsheet{width:100%;max-width:430px;max-height:80%;overflow-y:auto;background:#fff;border-radius:18px 18px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+.rtitle{font-size:18px;font-weight:700;padding:12px 0 6px}
+.ropt{min-height:52px;text-align:left;padding:0 14px;border-radius:12px;border:1.5px solid var(--input-border);background:#fff;font-size:16px;font-weight:600;color:var(--text);font-family:inherit}
+.ropt.on{border-color:var(--primary);background:var(--tint);color:var(--primary-dark)}
+.chip.more{border-style:dashed;color:var(--primary-dark)}
+.loc .regtxt{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

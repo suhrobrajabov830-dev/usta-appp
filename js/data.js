@@ -48,9 +48,10 @@ window.USTA_DATA = {
     },
     { id: 'jasur', client: 'Jasur', job: 'Kanalizatsiya tozalash', date: 'Kecha', amount: '150 000 so‘m', status: 'Topshirildi', tone: 'grey', done: true }
   ],
-  // Ro'yxatdan o'tish formasi uchun shaharlar (Xorazm). Keyin butun O'zbekiston qo'shiladi.
-  cities: ['Urganch', 'Xiva', 'Xonqa', 'Shovot', 'Bog‘ot', 'Qo‘shko‘pir', 'Yangiariq', 'Gurlan', 'Hazorasp', 'Boshqa'],
-  categories: ['Hammasi', 'Santexnik', 'Elektrik', 'Kafel', 'Shpaklyovka', 'Gipsokarton', 'Mebel'],
+  // Kasblar. Birinchi 9 tasi (Hammasi bilan) ro'yxatda ko'rinib turadi, qolganlari "Yana" tugmasi ortida.
+  categories: ['Hammasi', 'Santexnik', 'Elektrik', 'Kafel', 'Malyar', 'Gipsokarton', 'Shpaklyovka', 'Yordamchi usta', 'Kunlik ishchi',
+    'Mebel', 'Suvoqchi', 'Natyajnoy shift', 'Duradgor', 'Eshik va deraza', 'Parket va laminat', 'Payvandchi', 'G‘ishtchi',
+    'Tom yopish', 'Konditsioner', 'Isitish va gaz', 'Oboy yopishtirish', 'Maishiy texnika', 'Qulf ustasi', 'Tozalash', 'Boshqa'],
   masters: [
     {
       id: 'aziz-rahimov', name: 'Aziz Rahimov', initials: 'AR',

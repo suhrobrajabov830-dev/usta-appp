@@ -33,7 +33,7 @@
   }
 
   // ---- Ro'yxatdan o'tish: qadamma-qadam (har ekranda bitta savol) ----
-  var STEPS = ['name', 'trade', 'city', 'phone', 'years', 'review'];
+  var STEPS = ['name', 'trade', 'region', 'city', 'phone', 'years', 'review'];
   var YEARS = [['1 yildan kam', '0'], ['1–3 yil', '2'], ['3–5 yil', '4'], ['5–10 yil', '7'], ['10 yildan ko‘p', '12']];
   var CHECKBIG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>';
 
@@ -86,8 +86,16 @@
           var b = e.target.closest('[data-v]'); if (!b) return;
           d.trade = b.getAttribute('data-v'); save(); go(step + 1);
         });
+      } else if (s === 'region') {
+        frame('Qaysi viloyatda ishlaysiz?', 'Bittasini bosing.', opts(window.UstaPlaces.regions(), d.region, 'v'));
+        el.querySelector('.opts').addEventListener('click', function (e) {
+          var b = e.target.closest('[data-v]'); if (!b) return;
+          var r = b.getAttribute('data-v');
+          if (r !== d.region) d.city = ''; // viloyat o'zgarsa, tuman qayta tanlanadi
+          d.region = r; save(); go(step + 1);
+        });
       } else if (s === 'city') {
-        frame('Qaysi shaharda ishlaysiz?', 'Bittasini bosing.', opts(D.cities, d.city, 'v'));
+        frame('Qaysi tuman yoki shaharda ishlaysiz?', 'Bittasini bosing.', opts(window.UstaPlaces.list(d.region), d.city, 'v'));
         el.querySelector('.opts').addEventListener('click', function (e) {
           var b = e.target.closest('[data-v]'); if (!b) return;
           d.city = b.getAttribute('data-v'); save(); go(step + 1);
@@ -121,7 +129,7 @@
         });
       } else {
         var online = !!((window.USTA_CONFIG && window.USTA_CONFIG.apiUrl) && tg && tg.initData);
-        var rows = [['Ism', d.name, 0, 1], ['Kasb', d.trade, 1], ['Shahar', d.city, 2], ['Telefon', d.phone, 3, 1], ['Tajriba', (YEARS.filter(function (y) { return y[1] === String(d.years); })[0] || [''])[0], 4]];
+        var rows = [['Ism', d.name, 0, 1], ['Kasb', d.trade, 1], ['Hudud', [d.city, d.region].filter(Boolean).join(', '), 2], ['Telefon', d.phone, 4, 1], ['Tajriba', (YEARS.filter(function (y) { return y[1] === String(d.years); })[0] || [''])[0], 5]];
         frame('Tekshirib ko‘ring', 'Hammasi to‘g‘rimi? Kerak bo‘lsa o‘zgartiring.',
           '<div class="card rv">' + rows.map(function (r) {
             return '<div class="rvrow"><div><small>' + r[0] + '</small><b' + (r[3] ? ' data-no-i18n="1"' : '') + '>' + esc(r[1] || '—') + '</b></div><button type="button" class="linkbtn" data-edit="' + r[2] + '">O‘zgartirish</button></div>';
@@ -141,7 +149,7 @@
     }
 
     function submit() {
-      var x = { name: d.name || '', trade: d.trade || '', city: d.city || '', phone: d.phone || '', telegram: d.telegram || '', years: d.years || '', prices: d.prices || [] };
+      var x = { name: d.name || '', trade: d.trade || '', region: d.region || '', city: d.city || '', phone: d.phone || '', telegram: d.telegram || '', years: d.years || '', prices: d.prices || [] };
       save();
       var api = (window.USTA_CONFIG && window.USTA_CONFIG.apiUrl) || '';
       var initData = tg && tg.initData;

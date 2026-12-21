@@ -18,7 +18,7 @@
   function map(m) {
     return {
       id: m.id, name: m.name, initials: initials(m.name), trades: [m.trade], jobLabel: m.trade, city: m.city,
-      region: m.city === 'Boshqa' ? '' : 'Xorazm',
+      region: m.region || '',
       rating: m.review_count ? String(m.rating).replace('.', ',') : '', reviewCount: m.review_count, years: m.years,
       priceFrom: '', verified: m.status === 'verified', phone: m.phone, telegram: m.telegram, mine: !!m.mine,
       works: [], prices: [],

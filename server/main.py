@@ -114,7 +114,8 @@ def build_message(user, form, note="Yangi usta arizasi"):
     lines = [note, ""]
     lines.append("Ism: " + clean(form.get("name"), 80))
     lines.append("Kasbi: " + clean(form.get("trade"), 40))
-    lines.append("Shahar: " + clean(form.get("city"), 40))
+    lines.append("Viloyat: " + clean(form.get("region"), 40))
+    lines.append("Tuman/shahar: " + clean(form.get("city"), 40))
     lines.append("Telefon: " + clean(form.get("phone"), 30))
     lines.append("Telegram: " + clean(form.get("telegram"), 40))
     lines.append("Tajriba (yil): " + clean(form.get("years"), 3))
@@ -169,7 +170,7 @@ def load_masters():
         rv = by.get(m["id"], [])
         avg = round(sum(x["stars"] for x in rv) / len(rv), 1) if rv else 0
         rows.append({
-            "id": m["id"], "tg_id": m["tg_id"], "name": m["name"], "trade": m["trade"], "city": m["city"],
+            "id": m["id"], "tg_id": m["tg_id"], "name": m["name"], "trade": m["trade"], "region": m.get("region", ""), "city": m["city"],
             "phone": m["phone"], "telegram": m["telegram"], "years": m["years"], "status": m["status"],
             "rating": avg, "review_count": len(rv),
             "reviews": [{"author": x["author"], "stars": x["stars"], "text": x["text"], "date": x["created_at"][:10]} for x in rv[:5]],
@@ -265,7 +266,7 @@ class Handler(BaseHTTPRequestHandler):
         note = "Yangi usta arizasi"
         if sb_on():
             row = {"name": clean(form.get("name"), 80), "trade": clean(form.get("trade"), 40),
-                   "city": clean(form.get("city"), 40), "phone": clean(form.get("phone"), 30),
+                   "region": clean(form.get("region"), 40), "city": clean(form.get("city"), 40), "phone": clean(form.get("phone"), 30),
                    "telegram": clean(form.get("telegram"), 40)}
             try:
                 row["years"] = max(0, min(60, int(clean(form.get("years"), 3) or 0)))

@@ -12,7 +12,36 @@
   var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>';
 
   // ---- Ustalar ekrani ----
-  var state = { cat: 'Hammasi', q: '' };
+  var RKEY = 'usta_region'; // tanlangan viloyat shu qurilmada eslab qolinadi
+  var TOP_CATS = 9;         // kasblardan nechtasi doim ko'rinadi, qolganlari "Yana" ortida
+  var state = { cat: 'Hammasi', q: '', more: false, region: '' };
+  try { state.region = localStorage.getItem(RKEY) || ''; } catch (e) {}
+
+  // Viloyat tanlash (Bosh sahifa va Ustalar ekrani uchun umumiy)
+  window.UstaRegion = {
+    get: function () { return state.region; },
+    label: function () { return state.region || 'O‘zbekiston'; },
+    pick: function (host, done) {
+      var names = window.UstaPlaces.regions();
+      var box = document.createElement('div');
+      box.className = 'rback';
+      box.innerHTML = '<div class="rsheet" role="dialog" aria-label="Hudud tanlang"><div class="rtitle">Hudud tanlang</div>' +
+        ['Butun O‘zbekiston'].concat(names).map(function (n, i) {
+          var v = i ? n : '';
+          return '<button type="button" class="ropt' + (state.region === v ? ' on' : '') + '" data-r="' + esc(v) + '">' + esc(n) + '</button>';
+        }).join('') + '</div>';
+      host.appendChild(box);
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('.ropt');
+        if (b) {
+          state.region = b.getAttribute('data-r');
+          try { localStorage.setItem(RKEY, state.region); } catch (x) {}
+          if (done) done();
+        }
+        if (b || e.target === box) box.remove();
+      });
+    }
+  };
 
   function masterCard(m) {
     return '<button type="button" class="card mcard" data-id="' + esc(m.id) + '">' +
@@ -33,8 +62,9 @@
     var q = state.q.trim().toLowerCase();
     return D.masters.filter(function (m) {
       var okCat = state.cat === 'Hammasi' || m.trades.indexOf(state.cat) !== -1;
-      var okQ = !q || (m.name + ' ' + m.jobLabel + ' ' + m.city).toLowerCase().indexOf(q) !== -1;
-      return okCat && okQ;
+      var okReg = !state.region || m.region === state.region;
+      var okQ = !q || (m.name + ' ' + m.jobLabel + ' ' + m.city + ' ' + m.region).toLowerCase().indexOf(q) !== -1;
+      return okCat && okQ && okReg;
     });
   }
 
@@ -53,30 +83,42 @@
     } else {
       box.innerHTML = list.map(masterCard).join('');
     }
-    var chips = el.querySelectorAll('.chip');
-    for (var i = 0; i < chips.length; i++) {
-      chips[i].classList.toggle('active', chips[i].getAttribute('data-cat') === state.cat);
-    }
+    drawChips(el);
+  }
+
+  // Kasb tugmalari: dastlab 9 tasi, "Yana" bosilsa hammasi. Tanlangan kasb doim ko'rinadi.
+  function drawChips(el) {
+    var all = D.categories;
+    var shown = state.more ? all : all.filter(function (c, i) { return i < TOP_CATS || c === state.cat; });
+    el.querySelector('.chips').innerHTML = shown.map(function (c) {
+      return '<button type="button" class="chip' + (c === state.cat ? ' active' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
+    }).join('') + '<button type="button" class="chip more" data-more="1">' + (state.more ? 'Kamroq' : 'Yana') + '</button>';
   }
 
   function renderMain(el) {
     el.className = 'screen';
     el.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center"><button type="button" class="loc"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>Xorazm' +
+      '<div style="display:flex;justify-content:space-between;align-items:center"><button type="button" class="loc"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg><span class="regtxt">' + esc(window.UstaRegion.label()) + '</span>' +
       '<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>' + window.UstaI18n.switcher('light') + '</div>' +
       '<h1>Usta toping</h1>' +
       '<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>' +
       '<input type="text" id="q" aria-label="Usta yoki xizmat qidirish" placeholder="Usta yoki xizmat nomi"></label>' +
-      '<div class="chips wrap">' + D.categories.map(function (c) {
-        return '<button type="button" class="chip" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
-      }).join('') + '</div>' +
+      '<div class="chips wrap"></div>' +
       '<h2>Mos ustalar</h2><div id="mlist" style="display:flex;flex-direction:column;gap:12px"></div>';
     var input = el.querySelector('#q');
     input.value = state.q;
     input.addEventListener('input', function () { state.q = input.value; renderList(el); });
     el.querySelector('.chips').addEventListener('click', function (e) {
       var b = e.target.closest('.chip');
-      if (b) { state.cat = b.getAttribute('data-cat'); renderList(el); }
+      if (!b) return;
+      if (b.getAttribute('data-more')) { state.more = !state.more; drawChips(el); return; }
+      state.cat = b.getAttribute('data-cat'); renderList(el);
+    });
+    el.querySelector('.loc').addEventListener('click', function () {
+      window.UstaRegion.pick(el, function () {
+        el.querySelector('.regtxt').textContent = window.UstaRegion.label();
+        renderList(el);
+      });
     });
     el.querySelector('#mlist').addEventListener('click', function (e) {
       var c = e.target.closest('.mcard');

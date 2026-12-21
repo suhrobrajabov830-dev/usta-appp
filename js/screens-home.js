@@ -22,7 +22,7 @@
     el.innerHTML =
       '<div class="hero">' + imgs + '<div class="shade" aria-hidden="true"></div>' +
         '<div class="bar"><div class="capsule brand"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8 M5 10v10h14V10 M10 20v-6h4v6"></path></svg></i>Usta</div>' +
-        '<div style="display:flex;gap:8px;align-items:center">' + window.UstaI18n.switcher('dark') + '<button type="button" class="capsule loc2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5C27A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>Xorazm</button></div></div>' +
+        '<div style="display:flex;gap:8px;align-items:center">' + window.UstaI18n.switcher('dark') + '<button type="button" class="capsule loc2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5C27A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg><span class="regtxt">' + esc(window.UstaRegion.label()) + '</span></button></div></div>' +
       '</div>' +
       '<div class="sheet">' +
         '<div><h1 data-ru-html="Пусть ваш дом будет <span>таким</span>">Uyingiz <span>shunday</span> bo‘lsin</h1><p class="lead">Ishonchli ustani toping, narxni oldindan biling.</p></div>' +
@@ -67,6 +67,9 @@
     }
 
     slider.addEventListener('input', function () { stop(); paint(Number(slider.value)); });
+    el.querySelector('.loc2').addEventListener('click', function () {
+      window.UstaRegion.pick(el, function () { el.querySelector('.regtxt').textContent = window.UstaRegion.label(); });
+    });
     el.addEventListener('click', function (e) {
       var b = e.target.closest('[data-go]');
       if (b) window.UstaApp.go(b.getAttribute('data-go'));

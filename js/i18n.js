@@ -106,6 +106,20 @@
   };
 
   Object.assign(RU, {
+    "O'zbekiston": "Узбекистан", "Butun O'zbekiston": "Весь Узбекистан", "Hudud tanlang": "Выберите регион", "Hudud": "Регион",
+    "Yana": "Ещё", "Kamroq": "Меньше", "Qaysi viloyatda ishlaysiz?": "В какой области вы работаете?",
+    "Qaysi tuman yoki shaharda ishlaysiz?": "В каком районе или городе вы работаете?",
+    "Toshkent viloyati": "Ташкентская область", "Andijon": "Андижанская область", "Buxoro": "Бухарская область",
+    "Farg'ona": "Ферганская область", "Jizzax": "Джизакская область", "Namangan": "Наманганская область",
+    "Navoiy": "Навоийская область", "Qashqadaryo": "Кашкадарьинская область", "Qoraqalpog'iston": "Каракалпакстан",
+    "Samarqand": "Самаркандская область", "Sirdaryo": "Сырдарьинская область", "Surxondaryo": "Сурхандарьинская область",
+    "Suvoqchi": "Штукатур", "Malyar": "Маляр", "Natyajnoy shift": "Натяжные потолки", "Duradgor": "Плотник",
+    "Eshik va deraza": "Двери и окна", "Parket va laminat": "Паркет и ламинат", "Payvandchi": "Сварщик", "G'ishtchi": "Каменщик",
+    "Tom yopish": "Кровля", "Konditsioner": "Кондиционеры", "Isitish va gaz": "Отопление и газ", "Oboy yopishtirish": "Поклейка обоев",
+    "Maishiy texnika": "Бытовая техника", "Qulf ustasi": "Мастер по замкам", "Tozalash": "Уборка",
+    "Yordamchi usta": "Помощник мастера", "Kunlik ishchi": "Разнорабочий (на день)"
+  });
+  Object.assign(RU, {
     "Yuklanmoqda...": "Загрузка...", "Ustalarni yuklab bo'lmadi. Internetni tekshiring.": "Не удалось загрузить мастеров. Проверьте интернет.",
     "Qayta urinish": "Повторить", "Hozircha ustalar yo'q": "Пока мастеров нет", "Usta bo'lib ro'yxatdan o'ting": "Зарегистрируйтесь как мастер",
     "Yangi usta": "Новый мастер", "Baho bering": "Оцените мастера", "Fikringiz (ixtiyoriy)": "Ваш отзыв (необязательно)",
@@ -139,8 +153,39 @@
     return many;
   }
 
+  // Joy nomlari (tuman, shahar): lug'atda bo'lmasa lotindan kirillga o'giriladi
+  var PLACE = { "Toshkent": "Ташкент", "Buxoro": "Бухара", "Samarqand": "Самарканд", "Farg'ona": "Фергана", "Andijon": "Андижан",
+    "Namangan": "Наманган", "Qarshi": "Карши", "Termiz": "Термез", "Jizzax": "Джизак", "Navoiy": "Навои", "Nukus": "Нукус",
+    "Guliston": "Гулистан", "Urganch": "Ургенч", "Xiva": "Хива", "Qo'qon": "Коканд", "Marg'ilon": "Маргилан",
+    "Shahrisabz": "Шахрисабз", "Chirchiq": "Чирчик", "Olmaliq": "Алмалык", "Bekobod": "Бекабад", "Nurafshon": "Нурафшан",
+    "Zarafshon": "Зарафшан", "Kattaqo'rg'on": "Каттакурган", "Denov": "Денау", "Xonobod": "Ханабад", "Yangiyo'l": "Янгиюль",
+    "Quvasoy": "Кувасай", "Yangiyer": "Янгиер", "Shirin": "Ширин", "Kogon": "Каган", "Angren": "Ангрен", "Ohangaron": "Ахангаран" };
+  function translit(w) {
+    var t = norm(w).toLowerCase();
+    var map = [["o'", 'о'], ["g'", 'г'], ['sh', 'ш'], ['ch', 'ч'], ['ng', 'нг'], ['ya', 'я'], ['yu', 'ю'], ['yo', 'йо'], ['ye', 'е'],
+      ['a', 'а'], ['b', 'б'], ['d', 'д'], ['e', 'е'], ['f', 'ф'], ['g', 'г'], ['h', 'х'], ['i', 'и'], ['j', 'дж'], ['k', 'к'],
+      ['l', 'л'], ['m', 'м'], ['n', 'н'], ['o', 'о'], ['p', 'п'], ['q', 'к'], ['r', 'р'], ['s', 'с'], ['t', 'т'], ['u', 'у'],
+      ['v', 'в'], ['x', 'х'], ['y', 'й'], ['z', 'з'], ["'", '']];
+    var out = '', i = 0;
+    while (i < t.length) {
+      var hit = false;
+      for (var k = 0; k < map.length; k++) {
+        if (t.substr(i, map[k][0].length) === map[k][0]) {
+          var r = map[k][1];
+          if (map[k][0] === 'e' && (i === 0 || t.charAt(i - 1) === ' ')) r = 'э';
+          out += r; i += map[k][0].length; hit = true; break;
+        }
+      }
+      if (!hit) { out += t.charAt(i); i++; }
+    }
+    return out.replace(/(^|[\s-])([а-яё])/g, function (m, a, b) { return a + b.toUpperCase(); });
+  }
+  function place(name) { return PLACE[name] || translit(name); }
+
   var MONTHS = { dekabr: 'декабря' };
   var PATTERNS = [
+    [/^([^·,]+) shahri$/, function (m) { return 'г. ' + place(m[1]); }],
+    [/^([^·,]+) tumani$/, function (m) { return 'район ' + place(m[1]); }],
     [/^([\d ]+|—) so'mdan$/, function (m) { return 'от ' + m[1] + ' сум'; }],
     [/^([\d ]+|—) so'm$/, function (m) { return m[1] + ' сум'; }],
     [/^\((\d+) sharh\)$/, function (m) { return '(' + m[1] + ' ' + plural(+m[1], 'отзыв', 'отзыва', 'отзывов') + ')'; }],
