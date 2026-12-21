@@ -49,7 +49,7 @@ window.USTA_DATA = {
     { id: 'jasur', client: 'Jasur', job: 'Kanalizatsiya tozalash', date: 'Kecha', amount: '150 000 so‘m', status: 'Topshirildi', tone: 'grey', done: true }
   ],
   // Kasblar. Birinchi 10 tasi (Hammasi bilan) ro'yxatda ko'rinib turadi, qolganlari "Yana" tugmasi ortida.
-  categories: ['Hammasi', 'Santexnik', 'Elektrik', 'Kafel', 'Malyar', 'Gipsokarton', 'Shpaklyovka', 'Yordamchi usta', 'Kunlik ishchi', 'Uy yumushlariga yordam',
+  categories: ['Hammasi', 'Kvartira ta‘miri (podklyuch)', 'Santexnik', 'Elektrik', 'Kafel', 'Malyar', 'Gipsokarton', 'Shpaklyovka', 'Yordamchi usta', 'Kunlik ishchi', 'Uy yumushlariga yordam',
     'Mebel', 'Suvoqchi', 'Natyajnoy shift', 'Duradgor', 'Eshik va deraza', 'Parket va laminat', 'Payvandchi', 'G‘ishtchi',
     'Tom yopish', 'Konditsioner', 'Isitish va gaz', 'Oboy yopishtirish', 'Maishiy texnika', 'Qulf ustasi', 'Tozalash', 'Boshqa'],
   masters: [
