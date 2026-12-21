@@ -166,6 +166,7 @@
       }).then(function (res) {
         if (res.body && res.body.ok) {
           ok = true; d.sent = true; save();
+          if (window.UstaAPI) window.UstaAPI.t = 0; // ro'yxat keyingi ochilishda yangilansin
           done('Tez orada siz bilan Telegram yoki telefon orqali bog‘lanamiz.');
         } else if (res.status === 429) {
           say('Ariza yaqinda yuborilgan. Bir daqiqadan keyin qayta urinib ko‘ring.');
