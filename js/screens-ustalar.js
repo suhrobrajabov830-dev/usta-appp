@@ -13,7 +13,7 @@
 
   // ---- Ustalar ekrani ----
   var RKEY = 'usta_region'; // tanlangan viloyat shu qurilmada eslab qolinadi
-  var TOP_CATS = 9;         // kasblardan nechtasi doim ko'rinadi, qolganlari "Yana" ortida
+  var TOP_CATS = 10;         // kasblardan nechtasi doim ko'rinadi, qolganlari "Yana" ortida
   var state = { cat: 'Hammasi', q: '', more: false, region: '' };
   try { state.region = localStorage.getItem(RKEY) || ''; } catch (e) {}
 
@@ -86,7 +86,7 @@
     drawChips(el);
   }
 
-  // Kasb tugmalari: dastlab 9 tasi, "Yana" bosilsa hammasi. Tanlangan kasb doim ko'rinadi.
+  // Kasb tugmalari: dastlab 10 tasi, "Yana" bosilsa hammasi. Tanlangan kasb doim ko'rinadi.
   function drawChips(el) {
     var all = D.categories;
     var shown = state.more ? all : all.filter(function (c, i) { return i < TOP_CATS || c === state.cat; });
