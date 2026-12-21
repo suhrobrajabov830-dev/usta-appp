@@ -486,9 +486,12 @@ class Handler(BaseHTTPRequestHandler):
         if now - _last_report.get(user["id"], 0) < 30:
             return self._send(429, {"ok": False, "error": "tez-tez"})
         try:
+            markup = None
             if kind == "master":
-                r = sb("GET", "masters?id=eq.%s&select=name,trade,city,phone,tg_id" % rid) if UUID_RE.match(rid) else []
+                r = sb("GET", "masters?id=eq.%s&select=name,trade,city,phone,tg_id,status" % rid) if UUID_RE.match(rid) else []
                 what = "Usta: %s, %s, %s, %s (tg id %s)" % (r[0]["name"], r[0]["trade"], r[0]["city"], r[0]["phone"], r[0]["tg_id"]) if r else ""
+                if r:
+                    markup = {"inline_keyboard": [[{"text": "❌ Ustani rad etish", "callback_data": "r:%s" % r[0]["tg_id"]}]]} if r[0]["status"] != "rejected" else None
             else:
                 r = sb("GET", "jobs?id=eq.%s&select=trade,qty,city,phone,tg_id,note" % rid)
                 what = "E'lon: %s x%s, %s, %s, \"%s\" (tg id %s)" % (r[0]["trade"], r[0]["qty"], r[0]["city"], r[0]["phone"], r[0]["note"] or "", r[0]["tg_id"]) if r else ""
@@ -496,7 +499,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(404, {"ok": False, "error": "yoq"})
             uname = user.get("username")
             send(ADMIN_CHAT_ID, "Shikoyat\nSabab: %s\n%s\n\nShikoyatchi: %s%s (id %s)" % (
-                reason, what, clean(user.get("first_name"), 40), " @" + uname if uname else "", user["id"]))
+                reason, what, clean(user.get("first_name"), 40), " @" + uname if uname else "", user["id"]), markup)
         except Exception as exc:
             print("shikoyat xato:", exc, flush=True)
             return self._send(502, {"ok": False, "error": "baza"})
