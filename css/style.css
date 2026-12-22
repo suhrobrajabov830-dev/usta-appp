@@ -335,15 +335,11 @@ textarea.bigin{width:100%;font-family:inherit;font-size:16px;border:1px solid va
 .hero .bar .blogo{position:static;width:26px;height:26px;border-radius:7px;margin-right:6px;display:block;flex:none}
 .cta .ico{flex-direction:column;gap:4px;height:64px;padding:6px 4px;line-height:1.1}.cta .ico svg{flex:none}
 
-/* Bosh sahifa: kino effekt */
-.hero img{transform-origin:50% 55%;animation:kb 16s ease-in-out infinite alternate}
-.hero img:nth-of-type(even){transform-origin:30% 50%;animation-duration:19s}
-@keyframes kb{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.14) translate3d(-1.5%,-1%,0)}}
+/* Bosh sahifa: kino effekt (yengil: bitta qatlam harakatlanadi) */
+.hero .kb{position:absolute;top:0;left:0;right:0;bottom:0;transform-origin:50% 55%;animation:kb 18s ease-in-out infinite alternate;will-change:transform}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.1)}}
 .hero .shade2{position:absolute;left:0;right:0;bottom:0;height:200px;background:linear-gradient(0deg,rgba(8,40,36,0.75),rgba(8,40,36,0));pointer-events:none}
-.hchip{position:absolute;z-index:4;padding:7px 12px;border-radius:12px;font-size:13px;font-weight:700;color:#fff;background:rgba(10,30,40,.55);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-variant-numeric:tabular-nums;animation:fl 4.5s ease-in-out infinite}
+.hchip{position:absolute;z-index:4;padding:7px 12px;border-radius:12px;font-size:13px;font-weight:700;color:#fff;background:rgba(10,30,40,.72);border:1px solid rgba(255,255,255,.28);font-variant-numeric:tabular-nums}
 .hchip.hc1{left:16px;bottom:48px}
-.hchip.hc2{right:16px;bottom:96px;background:rgba(20,163,127,.85);border-color:transparent;animation-delay:-2s}
-@keyframes fl{50%{transform:translateY(-6px)}}
-.sheet>*{animation:up .7s ease both}.sheet>*:nth-child(2){animation-delay:.08s}.sheet>*:nth-child(3){animation-delay:.16s}.sheet>*:nth-child(4){animation-delay:.24s}.sheet>*:nth-child(5){animation-delay:.32s}
-@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.hero img,.hchip,.sheet>*{animation:none}}
+.hchip.hc2{right:16px;bottom:96px;background:rgba(20,163,127,.92);border-color:transparent}
+@media (prefers-reduced-motion:reduce){.hero .kb{animation:none}}
