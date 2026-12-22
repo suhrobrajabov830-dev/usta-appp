@@ -333,3 +333,4 @@ textarea.bigin{width:100%;font-family:inherit;font-size:16px;border:1px solid va
 .sitems li{display:flex;justify-content:space-between;gap:10px;font-size:14px}
 .sitems b{color:var(--primary-dark);white-space:nowrap}
 .hero .bar .blogo{position:static;width:26px;height:26px;border-radius:7px;margin-right:6px;display:block;flex:none}
+.cta .ico{flex-direction:column;gap:4px;height:64px;padding:6px 4px;line-height:1.1}.cta .ico svg{flex:none}
