@@ -20,7 +20,8 @@
     }
     var dots = stages.map(function () { return '<span class="dot" aria-hidden="true"></span>'; }).join('');
     el.innerHTML =
-      '<div class="hero">' + imgs + '<div class="shade" aria-hidden="true"></div>' +
+      '<div class="hero">' + imgs + '<div class="shade" aria-hidden="true"></div><div class="shade2" aria-hidden="true"></div>' +
+        '<div class="hchip hc1" id="hc1" aria-hidden="true"></div><div class="hchip hc2" id="hc2" aria-hidden="true"></div>' +
         '<div class="bar"><div class="capsule brand"><img class="blogo" src="img/logo.png?v=18" alt="">Top Usta</div>' +
         '<div style="display:flex;gap:8px;align-items:center">' + window.UstaI18n.switcher('dark') + '<button type="button" class="capsule loc2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5C27A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg><span class="regtxt">' + esc(window.UstaRegion.label()) + '</span></button></div></div>' +
       '</div>' +
@@ -54,6 +55,8 @@
       el.querySelector('.st-num').textContent = (idx + 1) + '/8';
       el.querySelector('.st-title').textContent = stages[idx].title;
       el.querySelector('.st-who').textContent = stages[idx].who;
+      el.querySelector('#hc1').textContent = 'Ta‘mir ' + (idx + 1) + '/8';
+      el.querySelector('#hc2').textContent = stages[idx].title;
       el.querySelector('.st-done').classList.toggle('on', idx === 7);
       fill.style.width = (v / 7) + '%';
       slider.value = v;
