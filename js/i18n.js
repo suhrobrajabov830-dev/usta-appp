@@ -174,7 +174,7 @@
     "Kvartira ta‘miri (podklyuch)": "Ремонт квартиры под ключ", "Yordamchi usta": "Помощник мастера", "Uy yumushlariga yordam": "Помощь по дому (уборка и др.)", "Kunlik ishchi": "Разнорабочий (на день)", "Do‘kon xizmatlari": "Услуги для магазинов (ремонт и оснащение)"
   });
   Object.assign(RU, {
-    "Uy haqida": "О доме", "Telefon (ixtiyoriy)": "Телефон (необязательно)", "Maydon, kv.m": "Площадь, м²", "Qavat": "Этажей", "Xona": "Комнат",
+    "Uy haqida": "О доме", "← Bosh sahifaga": "← На главную", "Telefon (ixtiyoriy)": "Телефон (необязательно)", "Maydon, kv.m": "Площадь, м²", "Qavat": "Этажей", "Xona": "Комнат",
     "Jami taxminiy xarajat": "Итого примерные расходы", "Suvoq": "Штукатурка", "Pol (styazhka)": "Пол (стяжка)", "Laminat yotqizish": "Укладка ламината", "Oboy yopishtirish": "Поклейка обоев",
     "Bu taxminiy hisob. Usta ishi va do'kondan olinadigan material narxi alohida ko'rsatilgan. Aniq narxni usta o'lchab aytadi.": "Это примерный расчёт. Работа мастера и материалы из магазина показаны отдельно. Точную цену назовёт мастер после замера.",
     "Yuklanmoqda...": "Загрузка...", "Ustalarni yuklab bo'lmadi. Internetni tekshiring.": "Не удалось загрузить мастеров. Проверьте интернет.",

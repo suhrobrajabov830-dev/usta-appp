@@ -120,7 +120,7 @@
     el.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center"><button type="button" class="loc"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg><span class="regtxt">' + esc(window.UstaRegion.label()) + '</span>' +
       '<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>' + window.UstaI18n.switcher('light') + '</div>' +
-      '<div class="seg"><button type="button" class="on">Ustalar</button><button type="button" data-job="1">Ishchi kerak</button><button type="button" data-proj="1">Loyihalar</button></div>' +
+      '<div><button type="button" class="linkbtn backhome" data-go="/">← Bosh sahifaga</button></div>' +
       '<h1>Usta toping</h1>' +
       '<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>' +
       '<input type="text" id="q" aria-label="Usta yoki xizmat qidirish" placeholder="Usta yoki xizmat nomi"></label>' +
@@ -135,10 +135,7 @@
       if (b.getAttribute('data-more')) { state.more = !state.more; drawChips(el); return; }
       state.cat = b.getAttribute('data-cat'); renderList(el);
     });
-    el.querySelector('.seg').addEventListener('click', function (e) {
-      if (e.target.closest('[data-job]')) window.UstaApp.go('/elonlar');
-      if (e.target.closest('[data-proj]')) window.UstaApp.go('/loyihalar');
-    });
+    el.querySelector('.backhome').addEventListener('click', function () { window.UstaApp.go('/'); });
     el.querySelector('.loc').addEventListener('click', function () {
       window.UstaRegion.pick(el, function () {
         el.querySelector('.regtxt').textContent = window.UstaRegion.label();

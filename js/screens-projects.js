@@ -28,7 +28,7 @@
     el.className = 'screen';
     el.innerHTML =
       '<div style="display:flex;justify-content:flex-end">' + window.UstaI18n.switcher('light') + '</div>' +
-      '<div class="seg"><button type="button" data-go="/ustalar">Ustalar</button><button type="button" data-go="/elonlar">Ishchi kerak</button><button type="button" class="on">Loyihalar</button></div>' +
+      '<div><button type="button" class="linkbtn backhome" data-go="/">← Bosh sahifaga</button></div>' +
       '<h1>Loyihalar</h1><p class="hint">Uy loyihalari, chizmalar va dizayn. Yoqqanini tanlab, muallifga yozing.</p>' +
       '<button type="button" class="btn big" data-go="/loyiha-qosh" style="flex:none">+ Loyiha qo‘shish</button>' +
       '<div id="plist" style="display:flex;flex-direction:column;gap:12px"></div>';
