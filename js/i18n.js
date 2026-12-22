@@ -174,6 +174,8 @@
     "Kvartira ta‘miri (podklyuch)": "Ремонт квартиры под ключ", "Yordamchi usta": "Помощник мастера", "Uy yumushlariga yordam": "Помощь по дому (уборка и др.)", "Kunlik ishchi": "Разнорабочий (на день)", "Do‘kon xizmatlari": "Услуги для магазинов (ремонт и оснащение)"
   });
   Object.assign(RU, {
+    "Jami taxminiy xarajat": "Итого примерные расходы", "Suvoq": "Штукатурка", "Pol (styazhka)": "Пол (стяжка)", "Laminat yotqizish": "Укладка ламината", "Oboy yopishtirish": "Поклейка обоев",
+    "Bu taxminiy hisob. Usta ishi va do'kondan olinadigan material narxi alohida ko'rsatilgan. Aniq narxni usta o'lchab aytadi.": "Это примерный расчёт. Работа мастера и материалы из магазина показаны отдельно. Точную цену назовёт мастер после замера.",
     "Yuklanmoqda...": "Загрузка...", "Ustalarni yuklab bo'lmadi. Internetni tekshiring.": "Не удалось загрузить мастеров. Проверьте интернет.",
     "Qayta urinish": "Повторить", "Hozircha ustalar yo'q": "Пока мастеров нет", "Usta bo'lib ro'yxatdan o'ting": "Зарегистрируйтесь как мастер",
     "Yangi usta": "Новый мастер", "Baho bering": "Оцените мастера", "Fikringiz (ixtiyoriy)": "Ваш отзыв (необязательно)",
@@ -253,7 +255,8 @@
     [/^(\d+) hafta oldin$/, function (m) { return m[1] + ' ' + plural(+m[1], 'неделю', 'недели', 'недель') + ' назад'; }],
     [/^(\d+(?:[.,]\d+)?) kv\.m$/, function (m) { return m[1] + ' м²'; }],
     [/^(\d+) xona$/, function (m) { return m[1] + ' ' + plural(+m[1], 'комната', 'комнаты', 'комнат'); }],
-    [/^Ish haqi: (.+) kv\.m × (.+) so'm$/, function (m) { return 'Оплата работы: ' + m[1] + ' м² × ' + m[2] + ' сум'; }],
+    [/^Usta ishi: (.+) so'm$/, function (m) { return 'Работа мастера: ' + m[1] + ' сум'; }],
+    [/^Material \(do'kondan\): (.+) so'm$/, function (m) { return 'Материалы (из магазина): ' + m[1] + ' сум'; }],
     [/^Bosqich (\d+\/\d+)$/, function (m) { return 'Этап ' + m[1]; }],
     [/^Hamma (\d+) bosqich tugadi$/, function (m) { return 'Все ' + m[1] + ' ' + plural(+m[1], 'этап', 'этапа', 'этапов') + ' завершены'; }],
     [/^Usta: (.+)$/, function (m) { return 'Мастер: ' + tr(m[1]); }],

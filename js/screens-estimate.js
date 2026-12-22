@@ -16,11 +16,11 @@
       '<div><h1>Smeta</h1><p class="sub">Ish narxini taxminan hisoblang</p></div>' +
       '<section class="sec"><h2>Ish turi</h2><div class="wrap" id="jobs"></div></section>' +
       '<label><span>Maydon, kv.m</span><input type="text" inputmode="decimal" id="area" autocomplete="off"></label>' +
-      '<section class="result" aria-live="polite"><span class="l">Taxminiy narx</span>' +
+      '<section class="result" aria-live="polite"><span class="l">Jami taxminiy xarajat</span>' +
         '<div class="big"><b id="range"></b><span>so‘m</span></div><hr>' +
-        '<small id="calc"></small><small>Material narxi kirmaydi</small></section>' +
+        '<small id="calc"></small><small id="mat"></small></section>' +
       '<div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4 M12 8h.01"></path></svg>' +
-      '<span>Bu taxminiy hisob. O‘rtacha narx ustalar kiritgan ma’lumotdan olinadi, aniq narxni usta o‘lchab aytadi.</span></div>' +
+      '<span>Bu taxminiy hisob. Usta ishi va do‘kondan olinadigan material narxi alohida ko‘rsatilgan. Aniq narxni usta o‘lchab aytadi.</span></div>' +
       '<section class="sec" id="stores" hidden></section>' +
       '<div class="btns"><button type="button" class="btn" id="send">Ustaga yuborish</button>' +
       '<button type="button" class="btn btn-outline" id="pdf">PDF qilib saqlash</button></div>';
@@ -33,8 +33,10 @@
       el.querySelector('#jobs').innerHTML = D.estimateJobs.map(function (x, i) {
         return '<button type="button" class="chip' + (i === state.job ? ' active' : '') + '" data-i="' + i + '">' + esc(x.name) + '</button>';
       }).join('');
-      el.querySelector('#range').textContent = a ? money(a * j.min) + ' – ' + money(a * j.max) : '—';
-      el.querySelector('#calc').textContent = 'Ish haqi: ' + (a ? areaText(a) : '0') + ' kv.m × ' + money(j.min) + '–' + money(j.max) + ' so‘m';
+      var lo = a * (j.min + j.mmin), hi = a * (j.max + j.mmax);
+      el.querySelector('#range').textContent = a ? money(lo) + ' – ' + money(hi) : '—';
+      el.querySelector('#calc').textContent = 'Usta ishi: ' + (a ? money(a * j.min) : '0') + '–' + (a ? money(a * j.max) : '0') + ' so‘m';
+      el.querySelector('#mat').textContent = 'Material (do‘kondan): ' + (a ? money(a * j.mmin) : '0') + '–' + (a ? money(a * j.mmax) : '0') + ' so‘m';
     }
 
     el.querySelector('#jobs').addEventListener('click', function (e) {
@@ -52,7 +54,7 @@
     function say(msg) { msg = window.UstaI18n.t(msg); if (tg && tg.showAlert) tg.showAlert(msg); else alert(msg); }
     el.querySelector('#send').addEventListener('click', function () {
       var j = D.estimateJobs[state.job];
-      window.UstaOrderDraft = { text: 'Smeta: ' + j.name + ', ' + areaText(areaNum()) + ' kv.m, taxminan ' + el.querySelector('#range').textContent + ' so‘m' };
+      window.UstaOrderDraft = { text: 'Smeta: ' + j.name + ', ' + areaText(areaNum()) + ' kv.m, taxminan ' + el.querySelector('#range').textContent + ' so‘m (usta ishi + material)' };
       window.UstaApp.go('/chaqirish');
     });
     el.querySelector('#pdf').addEventListener('click', function () { window.print(); });

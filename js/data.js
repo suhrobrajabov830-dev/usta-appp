@@ -21,11 +21,16 @@ window.USTA_DATA = {
   // Smeta: ish turlari va 1 kv.m uchun ish haqi oralig'i (so'm). Namunaviy, haqiqiy emas.
   // Faqat "Kafel yotqizish" narxi dizaynda berilgan, qolganlari taxminiy to'ldirilgan.
   estimateJobs: [
-    { name: 'Kafel yotqizish', min: 60000, max: 80000 },
-    { name: 'Shpaklyovka', min: 25000, max: 35000 },
-    { name: 'Bo‘yash', min: 15000, max: 25000 },
-    { name: 'Gipsokarton', min: 40000, max: 60000 },
-    { name: 'Pol', min: 30000, max: 50000 }
+    // min/max: usta ishi, mmin/mmax: material (1 kv.m uchun, so'm). Hammasi TAXMINIY, haqiqiy bozor narxiga qarab shu yerda tahrirlanadi.
+    { name: 'Kafel yotqizish', min: 60000, max: 80000, mmin: 120000, mmax: 250000 },
+    { name: 'Shpaklyovka', min: 25000, max: 35000, mmin: 15000, mmax: 25000 },
+    { name: 'Bo‘yash', min: 15000, max: 25000, mmin: 12000, mmax: 22000 },
+    { name: 'Suvoq', min: 35000, max: 55000, mmin: 25000, mmax: 40000 },
+    { name: 'Gipsokarton', min: 40000, max: 60000, mmin: 50000, mmax: 80000 },
+    { name: 'Pol (styazhka)', min: 30000, max: 50000, mmin: 35000, mmax: 55000 },
+    { name: 'Laminat yotqizish', min: 20000, max: 35000, mmin: 110000, mmax: 220000 },
+    { name: 'Oboy yopishtirish', min: 15000, max: 25000, mmin: 40000, mmax: 120000 },
+    { name: 'Natyajnoy shift', min: 40000, max: 60000, mmin: 70000, mmax: 130000 }
   ],
   estimateDefaultArea: 24,
   // Buyurtmalar (namunaviy, haqiqiy emas). tone: amber | blue | grey. done: tugagan hisoblanadi.
