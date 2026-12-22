@@ -114,8 +114,9 @@
       '<div class="pbody">' +
         '<section class="sec"><h2>Rasmlar</h2><p class="hint">Faqat o‘zingiz yaratgan loyiha rasmlari. 6 tagacha.</p><div class="works" id="slots"></div></section>' +
         '<section class="sec"><h2>Nomi</h2><input type="text" class="bigin" id="title" maxlength="60" placeholder="Masalan: 2 xonali uy dizayni" aria-label="Loyiha nomi"></section>' +
+        '<section class="sec"><h2>Uy haqida</h2><div style="display:flex;gap:8px"><input type="text" inputmode="decimal" class="bigin" id="sarea" maxlength="6" placeholder="Maydon, kv.m" aria-label="Maydon" style="flex:1;min-width:0"><input type="text" inputmode="numeric" class="bigin" id="sfloors" maxlength="1" placeholder="Qavat" aria-label="Qavat" style="flex:1;min-width:0"><input type="text" inputmode="numeric" class="bigin" id="srooms" maxlength="2" placeholder="Xona" aria-label="Xona" style="flex:1;min-width:0"></div></section>' +
         '<section class="sec"><h2>Narxi</h2><input type="text" class="bigin" id="price" maxlength="30" placeholder="Masalan: 500 000 so‘m" aria-label="Narxi"></section>' +
-        '<section class="sec"><h2>Tavsif</h2><textarea class="bigin" id="descr" maxlength="400" rows="4" placeholder="Nima kiradi? Maydon, uslub, qancha muddatda tayyor bo‘ladi" aria-label="Tavsif" style="height:auto;padding:12px"></textarea></section>' +
+        '<section class="sec"><h2>Tavsif</h2><textarea class="bigin" id="descr" maxlength="400" rows="4" placeholder="Nima kiradi? Masalan: 1-2 qavat rejalari, o‘lchamlar, fasad. Uslub va tayyor bo‘lish muddati" aria-label="Tavsif" style="height:auto;padding:12px"></textarea></section>' +
         '<section class="sec"><h2>Telefon</h2><input type="tel" class="bigin" id="phone" maxlength="20" value="' + esc(phone) + '" placeholder="+998 90 123 45 67" aria-label="Telefon"></section>' +
         '<input type="file" id="file" accept="image/*" multiple hidden>' +
       '</div>' +
@@ -144,13 +145,20 @@
         window.UstaCompress(f, function (d) { if (d) pics.push(d); else say('Rasmni o‘qib bo‘lmadi. Boshqa rasm tanlang.'); next(); });
       })();
     });
+    function composeDescr() {
+      var a = el.querySelector('#sarea').value.replace(/[^0-9.,]/g, ''), f = el.querySelector('#sfloors').value.replace(/\D/g, ''), r = el.querySelector('#srooms').value.replace(/\D/g, '');
+      var parts = [];
+      if (a) parts.push(a + ' kv.m'); if (f) parts.push(f + ' qavat'); if (r) parts.push(r + ' xona');
+      var d = el.querySelector('#descr').value.trim();
+      return (parts.join(' · ') + (parts.length && d ? '\n' : '') + d).slice(0, 400);
+    }
     el.querySelector('#save').addEventListener('click', function () {
       var btn = this;
       var title = el.querySelector('#title').value.trim(), ph = el.querySelector('#phone').value.trim();
       if (!title) return say('Loyiha nomini yozing.');
       if (ph.replace(/\D/g, '').length < 9) return say('Telefon raqamni to‘liq yozing.');
       btn.disabled = true; btn.textContent = window.UstaI18n.t('Yuklanmoqda...');
-      api.post('/project', { project: { title: title, price: el.querySelector('#price').value.trim(), descr: el.querySelector('#descr').value.trim(), phone: ph } }).then(function (res) {
+      api.post('/project', { project: { title: title, price: el.querySelector('#price').value.trim(), descr: composeDescr(), phone: ph } }).then(function (res) {
         if (res.status === 409) { say('Sizda 10 ta loyiha bor. Avval eskisini o‘chiring.'); throw 0; }
         if (res.status === 429) { say('Bir necha soniyadan keyin qayta urinib ko‘ring.'); throw 0; }
         if (!(res.body && res.body.ok && res.body.id)) { say('Yuborib bo‘lmadi. Keyinroq urinib ko‘ring.'); throw 0; }
