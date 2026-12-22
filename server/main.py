@@ -533,7 +533,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def on_project(self, user, data):
         p = data.get("project")
-        if not isinstance(p, dict) or not clean(p.get("title"), 60) or not clean(p.get("phone"), 30):
+        if not isinstance(p, dict) or not clean(p.get("title"), 60):
+            return self._send(400, {"ok": False, "error": "forma"})
+        # Telefon ixtiyoriy, lekin Telegram username bo'lmasa telefon shart
+        if not clean(p.get("phone"), 30) and not user.get("username"):
             return self._send(400, {"ok": False, "error": "forma"})
         now = time.time()
         if now - _last_project.get(user["id"], 0) < 20:

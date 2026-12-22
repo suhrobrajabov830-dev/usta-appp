@@ -72,8 +72,8 @@
           (p.mine ? '<button type="button" class="btn btn-outline" id="del" style="height:48px">Loyihani o‘chirish</button>'
                   : '<div style="text-align:center"><button type="button" class="linkbtn" id="report">Shikoyat qilish</button></div>') +
         '</div>' +
-        (p.mine ? '' : '<div class="actions"><button type="button" class="btn call" id="call">Qo‘ng‘iroq qilish</button>' +
-          (p.telegram ? '<button type="button" class="btn btn-outline write" id="write">Telegramda yozish</button>' : '') + '</div>');
+        (p.mine ? '' : '<div class="actions">' + (p.phone ? '<button type="button" class="btn call" id="call">Qo‘ng‘iroq qilish</button>' : '') +
+          (p.telegram ? '<button type="button" class="btn' + (p.phone ? ' btn-outline' : '') + ' write" id="write">Telegramda yozish</button>' : '') + '</div>');
       el.querySelector('#back').addEventListener('click', function () { history.back(); });
       var c = el.querySelector('#call'); if (c) c.addEventListener('click', function () { call(p); });
       var w = el.querySelector('#write'); if (w) w.addEventListener('click', function () { write(p); });
@@ -117,7 +117,7 @@
         '<section class="sec"><h2>Uy haqida</h2><div style="display:flex;gap:8px"><input type="text" inputmode="decimal" class="bigin" id="sarea" maxlength="6" placeholder="Maydon, kv.m" aria-label="Maydon" style="flex:1;min-width:0"><input type="text" inputmode="numeric" class="bigin" id="sfloors" maxlength="1" placeholder="Qavat" aria-label="Qavat" style="flex:1;min-width:0"><input type="text" inputmode="numeric" class="bigin" id="srooms" maxlength="2" placeholder="Xona" aria-label="Xona" style="flex:1;min-width:0"></div></section>' +
         '<section class="sec"><h2>Narxi</h2><input type="text" class="bigin" id="price" maxlength="30" placeholder="Masalan: 500 000 so‘m" aria-label="Narxi"></section>' +
         '<section class="sec"><h2>Tavsif</h2><textarea class="bigin" id="descr" maxlength="400" rows="4" placeholder="Nima kiradi? Masalan: 1-2 qavat rejalari, o‘lchamlar, fasad. Uslub va tayyor bo‘lish muddati" aria-label="Tavsif" style="height:auto;padding:12px"></textarea></section>' +
-        '<section class="sec"><h2>Telefon</h2><input type="tel" class="bigin" id="phone" maxlength="20" value="' + esc(phone) + '" placeholder="+998 90 123 45 67" aria-label="Telefon"></section>' +
+        '<section class="sec"><h2>Telefon (ixtiyoriy)</h2><input type="tel" class="bigin" id="phone" maxlength="20" value="' + esc(phone) + '" placeholder="+998 90 123 45 67" aria-label="Telefon"></section>' +
         '<input type="file" id="file" accept="image/*" multiple hidden>' +
       '</div>' +
       '<div class="actions"><button type="button" class="btn big" id="save" style="flex:1">E‘lon qilish</button></div>';
@@ -156,7 +156,8 @@
       var btn = this;
       var title = el.querySelector('#title').value.trim(), ph = el.querySelector('#phone').value.trim();
       if (!title) return say('Loyiha nomini yozing.');
-      if (ph.replace(/\D/g, '').length < 9) return say('Telefon raqamni to‘liq yozing.');
+      var hasUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username;
+      if (ph.replace(/\D/g, '').length < 9 && (ph || !hasUser)) return say('Telefon raqamni to‘liq yozing.');
       btn.disabled = true; btn.textContent = window.UstaI18n.t('Yuklanmoqda...');
       api.post('/project', { project: { title: title, price: el.querySelector('#price').value.trim(), descr: composeDescr(), phone: ph } }).then(function (res) {
         if (res.status === 409) { say('Sizda 10 ta loyiha bor. Avval eskisini o‘chiring.'); throw 0; }
