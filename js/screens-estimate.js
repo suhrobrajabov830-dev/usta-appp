@@ -19,6 +19,7 @@
       '<section class="result" aria-live="polite"><span class="l">Jami taxminiy xarajat</span>' +
         '<div class="big"><b id="range"></b><span>so‘m</span></div><hr>' +
         '<small id="calc"></small><small id="mat"></small></section>' +
+      '<section class="sec" id="mats"></section>' +
       '<div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4 M12 8h.01"></path></svg>' +
       '<span>Bu taxminiy hisob. Usta ishi va do‘kondan olinadigan material narxi alohida ko‘rsatilgan. Aniq narxni usta o‘lchab aytadi.</span></div>' +
       '<section class="sec" id="stores" hidden></section>' +
@@ -36,6 +37,17 @@
       var lo = a * (j.min + j.mmin), hi = a * (j.max + j.mmax);
       el.querySelector('#range').textContent = a ? money(lo) + ' – ' + money(hi) : '—';
       el.querySelector('#calc').textContent = 'Usta ishi: ' + (a ? money(a * j.min) : '0') + '–' + (a ? money(a * j.max) : '0') + ' so‘m';
+      var mh = '';
+      if (a && j.mats) {
+        mh = '<h2>Kerak bo‘ladigan material</h2><ul class="sitems">' + j.mats.map(function (m) {
+          var need = a * m.q, txt, T = window.UstaI18n.t, u = T(m.u), pn = m.pn ? T(m.pn) : '';
+          if (m.pack) { var n = Math.ceil(need / m.pack); txt = money(Math.ceil(need)) + ' ' + u + ' (' + n + ' ' + pn + ')'; }
+          else if (m.u === 'qadoq') txt = Math.max(1, Math.ceil(need)) + ' ' + u;
+          else txt = (m.u === 'kv.m' || m.u === 'm' ? (Math.round(need * 10) / 10) : Math.ceil(need)).toString().replace('.', ',') + ' ' + u;
+          return '<li><span>' + esc(m.n) + '</span><b data-no-i18n="1">' + esc(txt) + '</b></li>';
+        }).join('') + '</ul><p class="hint">Sarf me‘yori taxminiy. Aniq miqdor mahsulot qadog‘idagi yozuvga va devor/pol holatiga qarab farq qiladi.</p>';
+      }
+      el.querySelector('#mats').innerHTML = mh;
       el.querySelector('#mat').textContent = 'Material (do‘kondan): ' + (a ? money(a * j.mmin) : '0') + '–' + (a ? money(a * j.mmax) : '0') + ' so‘m';
     }
 

@@ -21,16 +21,27 @@ window.USTA_DATA = {
   // Smeta: ish turlari va 1 kv.m uchun ish haqi oralig'i (so'm). Namunaviy, haqiqiy emas.
   // Faqat "Kafel yotqizish" narxi dizaynda berilgan, qolganlari taxminiy to'ldirilgan.
   estimateJobs: [
-    // min/max: usta ishi, mmin/mmax: material (1 kv.m uchun, so'm). Hammasi TAXMINIY, haqiqiy bozor narxiga qarab shu yerda tahrirlanadi.
-    { name: 'Kafel yotqizish', min: 60000, max: 80000, mmin: 120000, mmax: 250000 },
-    { name: 'Shpaklyovka', min: 25000, max: 35000, mmin: 15000, mmax: 25000 },
-    { name: 'Bo‘yash', min: 15000, max: 25000, mmin: 12000, mmax: 22000 },
-    { name: 'Suvoq', min: 35000, max: 55000, mmin: 25000, mmax: 40000 },
-    { name: 'Gipsokarton', min: 40000, max: 60000, mmin: 50000, mmax: 80000 },
-    { name: 'Pol (styazhka)', min: 30000, max: 50000, mmin: 35000, mmax: 55000 },
-    { name: 'Laminat yotqizish', min: 20000, max: 35000, mmin: 110000, mmax: 220000 },
-    { name: 'Oboy yopishtirish', min: 15000, max: 25000, mmin: 40000, mmax: 120000 },
-    { name: 'Natyajnoy shift', min: 40000, max: 60000, mmin: 70000, mmax: 130000 }
+    // min/max: usta ishi, mmin/mmax: material narxi (1 kv.m uchun, so'm). Hammasi TAXMINIY, bozor narxiga qarab shu yerda tahrirlanadi.
+    // mats: 1 kv.m ga umumiy sarf me'yori (taxminiy; aniq sarf mahsulot qadog'ida yoziladi). n: nomi, q: miqdor, u: birlik, pack: bitta qadoq hajmi, pn: qadoq nomi.
+    { name: 'Kafel yotqizish', min: 60000, max: 80000, mmin: 120000, mmax: 250000, mats: [
+      { n: 'Kafel (10% zaxira bilan)', q: 1.1, u: 'kv.m' }, { n: 'Kafel yelimi', q: 5, u: 'kg', pack: 25, pn: 'qop' },
+      { n: 'Fuga (chok to‘ldiruvchi)', q: 0.5, u: 'kg', pack: 2, pn: 'paket' }, { n: 'Grunt', q: 0.2, u: 'l', pack: 10, pn: 'kanistr' }] },
+    { name: 'Shpaklyovka', min: 25000, max: 35000, mmin: 15000, mmax: 25000, mats: [
+      { n: 'Shpaklyovka (2 qatlam)', q: 1.5, u: 'kg', pack: 25, pn: 'qop' }, { n: 'Grunt', q: 0.15, u: 'l', pack: 10, pn: 'kanistr' }] },
+    { name: 'Bo‘yash', min: 15000, max: 25000, mmin: 12000, mmax: 22000, mats: [
+      { n: 'Bo‘yoq (2 qatlam)', q: 0.3, u: 'l', pack: 10, pn: 'chelak' }, { n: 'Grunt', q: 0.15, u: 'l', pack: 10, pn: 'kanistr' }] },
+    { name: 'Suvoq', min: 35000, max: 55000, mmin: 25000, mmax: 40000, mats: [
+      { n: 'Gips suvoq (1,5 sm qalinlik)', q: 13, u: 'kg', pack: 30, pn: 'qop' }, { n: 'Grunt', q: 0.2, u: 'l', pack: 10, pn: 'kanistr' }] },
+    { name: 'Gipsokarton', min: 40000, max: 60000, mmin: 50000, mmax: 80000, mats: [
+      { n: 'Gipsokarton list', q: 1.1, u: 'kv.m' }, { n: 'Profil', q: 2.5, u: 'm' }, { n: 'Vint', q: 20, u: 'dona' }] },
+    { name: 'Pol (styazhka)', min: 30000, max: 50000, mmin: 35000, mmax: 55000, mats: [
+      { n: 'Styazhka aralashmasi (5 sm qalinlik)', q: 100, u: 'kg', pack: 40, pn: 'qop' }] },
+    { name: 'Laminat yotqizish', min: 20000, max: 35000, mmin: 110000, mmax: 220000, mats: [
+      { n: 'Laminat (10% zaxira bilan)', q: 1.1, u: 'kv.m' }, { n: 'Taglik (podlojka)', q: 1.05, u: 'kv.m' }, { n: 'Plintus', q: 0.4, u: 'm' }] },
+    { name: 'Oboy yopishtirish', min: 15000, max: 25000, mmin: 40000, mmax: 120000, mats: [
+      { n: 'Oboy (10% zaxira bilan)', q: 1.1, u: 'kv.m' }, { n: 'Oboy yelimi', q: 0.01, u: 'qadoq' }] },
+    { name: 'Natyajnoy shift', min: 40000, max: 60000, mmin: 70000, mmax: 130000, mats: [
+      { n: 'Natyajnoy polotno', q: 1.0, u: 'kv.m' }, { n: 'Profil (xona perimetri bo‘yicha)', q: 0.9, u: 'm' }] }
   ],
   estimateDefaultArea: 24,
   // Buyurtmalar (namunaviy, haqiqiy emas). tone: amber | blue | grey. done: tugagan hisoblanadi.
